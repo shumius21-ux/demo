@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hury · Аналитика продавца Ozon · срез 06.11 — 03.12.2026</title>
+<meta name="description" content="Разбор продавца Hury на Ozon: 74 SKU, воронка, сток-ауты, список потерь в рублях, сверка выгрузок. Шумелкин Е.А. · shumelkin-audit.ru">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ ПАЛИТРА: субстрат, глина, перлит, цеолит, зелень ============ */
+:root{
+  --bg:#0D0A07; --bg2:#14100A; --surf:#1A1510; --surf2:#221A13; --surf3:#2C2118;
+  --line:#3A2C20; --line-soft:rgba(232,213,183,.10);
+  --text:#F4EADC; --dim:#C4B49E; --mute:#8E7F6C;
+  --clay:#E0703A; --clay-deep:#B4471F; --clay-ink:#1A1005;
+  --leaf:#A8E05F; --leaf-deep:#6FA82E;
+  --zeol:#35C6A8; --amber:#FFB020; --danger:#FF5A47; --info:#6AA6FF; --magenta:#F0509E; --cream:#E8D5B7;
+  --gr:#E0703A; --dr:#FFB020; --pe:#E8D5B7; --ud:#A8E05F; --to:#F0509E; --ot:#6AA6FF;
+  --nav-h:60px; --prov-h:34px; --fix:94px;
+  --r:14px; --rs:10px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --sh:0 18px 50px -22px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body.lock{overflow:hidden}
+/* скроллбары в палитре отчёта */
+*{scrollbar-width:thin;scrollbar-color:var(--clay-deep) var(--surf)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--surf);border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--clay),var(--clay-deep));border:2px solid var(--surf);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--amber),var(--clay))}
+::-webkit-scrollbar-corner{background:var(--surf)}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+p{margin:0 0 10px}
+a{color:var(--clay);text-decoration:none}
+a:hover{color:var(--amber)}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ============ НАВИГАЦИЯ ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(11,9,6,.86);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+.nav-in{height:var(--nav-h);display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,30px);max-width:1560px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand-m{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--clay-ink);
+  background:linear-gradient(145deg,var(--amber),var(--clay) 55%,var(--clay-deep));box-shadow:0 0 22px -6px var(--clay)}
+.brand-t{font-weight:800;font-size:16px;letter-spacing:-.02em;line-height:1}
+.brand-s{font-size:10.5px;color:var(--mute);letter-spacing:.09em;text-transform:uppercase;line-height:1.4}
+.nav-links{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-links::-webkit-scrollbar{height:0}
+.nav-links a{position:relative;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--dim);white-space:nowrap;transition:.18s}
+.nav-links a:hover{color:var(--text);background:var(--surf2)}
+.nav-links a.on{color:var(--clay-ink);background:linear-gradient(145deg,var(--amber),var(--clay))}
+.nav-act{display:flex;gap:7px;flex:0 0 auto}
+.btn{border:1px solid var(--line);background:var(--surf2);color:var(--text);padding:7px 13px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s;white-space:nowrap}
+.btn:hover{border-color:var(--clay);background:var(--surf3);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.pri{background:linear-gradient(145deg,var(--amber),var(--clay));color:var(--clay-ink);border-color:transparent}
+.btn.pri:hover{box-shadow:0 8px 24px -10px var(--clay);background:linear-gradient(145deg,var(--leaf),var(--amber))}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn.gh{background:transparent}
+.prov{height:var(--prov-h);display:flex;align-items:center;gap:8px;padding:0 clamp(12px,3vw,30px);max-width:1560px;margin:0 auto;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line-soft)}
+.prov::-webkit-scrollbar{height:0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid}
+.tag.fact{color:var(--leaf);border-color:rgba(168,224,95,.35);background:rgba(168,224,95,.08)}
+.tag.demo{color:var(--amber);border-color:rgba(255,176,32,.38);background:rgba(255,176,32,.09)}
+.tag.calc{color:var(--zeol);border-color:rgba(53,198,168,.35);background:rgba(53,198,168,.08)}
+.tag.risk{color:var(--danger);border-color:rgba(255,90,71,.38);background:rgba(255,90,71,.09)}
+.tag.info{color:var(--info);border-color:rgba(106,166,255,.35);background:rgba(106,166,255,.08)}
+.tag.mute{color:var(--mute);border-color:var(--line);background:var(--surf2)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.demobar{position:fixed;top:var(--fix);left:0;right:0;z-index:49;background:linear-gradient(90deg,rgba(255,176,32,.18),rgba(224,112,58,.14));border-bottom:1px solid rgba(255,176,32,.4);
+  padding:7px clamp(12px,3vw,30px);font-size:12px;color:var(--amber);font-weight:600;display:none}
+.demobar.on{display:block}
+
+/* ============ КАРКАС ============ */
+main{position:relative;z-index:2}
+section{scroll-margin-top:calc(var(--fix) + 16px);padding:clamp(46px,6vw,86px) clamp(14px,3vw,30px);max-width:1560px;margin:0 auto;position:relative}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--clay);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+.eyebrow::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--clay-deep),transparent)}
+.h2{font-size:clamp(1.7rem,3.6vw,2.7rem);margin-bottom:10px}
+.lead{color:var(--dim);max-width:820px;font-size:15.5px;margin-bottom:22px}
+.card{background:linear-gradient(158deg,var(--surf) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:var(--r);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(232,213,183,.22),transparent)}
+.pad{padding:clamp(14px,2vw,20px)}
+.grid{display:grid;gap:14px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ HERO ============ */
+#hero{padding-top:calc(var(--fix) + 46px);padding-bottom:34px;max-width:none}
+.hero-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.hero-bg::after{content:"";position:absolute;inset:0;
+  background:
+   radial-gradient(70% 60% at 12% 108%,rgba(224,112,58,.30),transparent 62%),
+   radial-gradient(52% 52% at 88% -8%,rgba(168,224,95,.16),transparent 64%),
+   radial-gradient(46% 46% at 62% 42%,rgba(53,198,168,.10),transparent 70%),
+   linear-gradient(180deg,#0D0A07,#14100A 70%,#0D0A07)}
+#granules{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero-in{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:0 clamp(14px,3vw,30px)}
+.hero-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.period{display:inline-flex;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;max-width:100%}
+.period button{border:0;background:transparent;color:var(--dim);padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px;max-width:100%}
+.period button:hover{color:var(--text);background:var(--surf2)}
+.period button.on{background:linear-gradient(145deg,var(--amber),var(--clay));color:var(--clay-ink)}
+.period button .mini{font-size:9px;letter-spacing:.08em;padding:1px 5px;border-radius:99px;background:rgba(0,0,0,.22);font-weight:800}
+.period button:not(.on) .mini{background:var(--surf3);color:var(--mute)}
+.period button.on .mini.f{background:rgba(26,16,5,.28);color:var(--clay-ink)}
+.hero-title{font-size:clamp(3.4rem,12vw,8.4rem);line-height:.86;letter-spacing:-.05em;
+  background:linear-gradient(168deg,#FFF6E9 6%,var(--cream) 32%,var(--clay) 76%,var(--clay-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.hero-sub{font-size:clamp(1rem,2vw,1.3rem);color:var(--dim);max-width:640px;margin-bottom:20px}
+.hero-sub b{color:var(--text);font-weight:700}
+.hero-cols{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;align-items:start}
+.leak{border:1px solid rgba(255,90,71,.34);background:linear-gradient(155deg,rgba(255,90,71,.12),rgba(26,21,16,.9));border-radius:var(--r);padding:18px}
+.leak-h{display:flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--danger);font-weight:800;margin-bottom:10px}
+.leak-v{font-family:var(--mono);font-size:clamp(2rem,4.6vw,3.1rem);font-weight:700;line-height:1;color:#FFD9D2;margin-bottom:6px}
+.leak-t{font-size:13.5px;color:var(--dim)}
+.leak-list{margin-top:14px;display:grid;gap:7px}
+.leak-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid var(--line-soft);cursor:pointer;transition:.16s}
+.leak-row:hover{border-color:var(--clay);transform:translateX(3px)}
+.leak-row span:last-child{font-family:var(--mono);color:var(--amber);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.kpi{background:linear-gradient(158deg,var(--surf),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;position:relative;overflow:hidden;transition:.2s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--clay);box-shadow:var(--sh)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--clay))}
+.kpi-l{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-bottom:7px}
+.kpi-v{font-family:var(--mono);font-size:clamp(1.25rem,2.4vw,1.85rem);font-weight:700;line-height:1.05;color:var(--text)}
+.kpi-s{font-size:11.5px;color:var(--dim);margin-top:5px}
+.kpi-s b{font-family:var(--mono)}
+.up{color:var(--leaf)} .down{color:var(--danger)} .neu{color:var(--mute)}
+
+/* ============ ТАБЛИЦЫ ============ */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);max-height:640px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+thead th{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,var(--surf3),var(--surf2));color:var(--dim);
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;text-align:right;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--clay)}
+thead th.l{text-align:left}
+thead th .ar{opacity:.35;font-size:9px}
+thead th.sorted .ar{opacity:1;color:var(--amber)}
+tbody td{padding:9px 11px;border-bottom:1px solid rgba(58,44,32,.55);text-align:right;white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tbody td.l{text-align:left;font-family:var(--sans)}
+tbody tr{cursor:pointer;transition:background .14s}
+tbody tr:hover{background:rgba(224,112,58,.09)}
+tbody tr.sel{background:rgba(224,112,58,.16)}
+td.nm,th.nm{position:sticky;left:0;z-index:2;background:var(--bg2);max-width:330px;min-width:230px}
+thead th.nm{z-index:4;background:linear-gradient(180deg,var(--surf3),var(--surf2))}
+tbody tr:hover td.nm{background:#1d1610}
+.nm-t{display:block;font-size:12.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.nm-m{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap}
+.chip{font-size:9.5px;font-weight:700;letter-spacing:.04em;padding:1.5px 6px;border-radius:5px;background:var(--surf3);color:var(--dim);border:1px solid var(--line);text-transform:uppercase}
+.chip.c{color:var(--clay);border-color:rgba(224,112,58,.3)}
+.vd{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.v{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;letter-spacing:.03em;white-space:nowrap}
+.v.d{background:rgba(255,90,71,.16);color:#FF8B7C}
+.v.a{background:rgba(255,176,32,.16);color:var(--amber)}
+.v.i{background:rgba(106,166,255,.16);color:var(--info)}
+.v.g{background:rgba(168,224,95,.16);color:var(--leaf)}
+.v.m{background:rgba(240,80,158,.16);color:var(--magenta)}
+.v.n{background:var(--surf3);color:var(--mute)}
+.bar-i{height:5px;border-radius:3px;background:var(--surf3);overflow:hidden;min-width:52px}
+.bar-i i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--clay),var(--amber))}
+
+/* ============ ФИЛЬТРЫ ============ */
+.tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:14px}
+.fld{display:flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+.fld:focus-within{border-color:var(--clay);box-shadow:0 0 0 3px rgba(224,112,58,.13)}
+.fld input,.fld select{border:0;background:transparent;outline:none;font-size:13px;min-width:60px}
+.fld input{width:210px}
+.fld select{cursor:pointer}
+.fld select option{background:var(--surf2);color:var(--text)}
+.fld svg{flex:0 0 auto;opacity:.6}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--surf);color:var(--dim);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:var(--clay);color:var(--text)}
+.pill.on{background:linear-gradient(145deg,var(--amber),var(--clay));color:var(--clay-ink);border-color:transparent}
+.pill .x{opacity:.6;font-size:14px;line-height:1}
+.pill .x:hover{opacity:1}
+.meta-line{font-size:12.5px;color:var(--mute);margin-bottom:10px;font-family:var(--mono)}
+.meta-line b{color:var(--cream)}
+
+/* ============ ВОРОНКА ============ */
+.funnel{display:grid;gap:9px}
+.fstage{display:grid;grid-template-columns:190px 1fr auto;gap:14px;align-items:center;background:linear-gradient(100deg,var(--surf),var(--bg2));border:1px solid var(--line);border-radius:var(--rs);padding:13px 15px;position:relative;overflow:hidden}
+.fstage::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,100%);background:linear-gradient(90deg,rgba(224,112,58,.18),rgba(224,112,58,.02));pointer-events:none}
+.fstage>*{position:relative;z-index:1}
+.fs-n{font-size:12.5px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+.fs-v{font-family:var(--mono);font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:700}
+.fs-c{font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:99px;background:var(--surf3);border:1px solid var(--line);color:var(--amber);white-space:nowrap}
+.fdrop{display:flex;align-items:center;gap:9px;padding-left:22px;font-size:12px;color:var(--mute)}
+.fdrop b{font-family:var(--mono);color:#FF8B7C}
+.fdrop::before{content:"↓";color:var(--clay-deep);font-size:14px}
+
+/* ============ ПОТЕРИ ============ */
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.sc{border:1px solid var(--line);border-radius:var(--r);padding:15px;background:linear-gradient(158deg,var(--surf),var(--bg2));cursor:pointer;transition:.2s;position:relative}
+.sc:hover{transform:translateY(-2px);border-color:var(--clay)}
+.sc.on{border-color:var(--amber);background:linear-gradient(158deg,rgba(255,176,32,.12),var(--bg2));box-shadow:0 0 0 1px rgba(255,176,32,.25)}
+.sc-l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:800;margin-bottom:8px}
+.sc.on .sc-l{color:var(--amber)}
+.sc-v{font-family:var(--mono);font-size:clamp(1.3rem,2.8vw,2rem);font-weight:700;line-height:1}
+.sc-t{font-size:11.5px;color:var(--dim);margin-top:7px}
+.slider-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);border-radius:var(--rs);padding:11px 15px;margin-bottom:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--clay-deep),var(--amber));outline:none;flex:1;min-width:130px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--cream);border:3px solid var(--clay);cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.6);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{background:var(--amber);transform:scale(1.14)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--cream);border:3px solid var(--clay);cursor:grab}
+.loss{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg2)}
+.lrow{border-bottom:1px solid rgba(58,44,32,.6)}
+.lrow:last-child{border-bottom:0}
+.lhead{display:grid;grid-template-columns:34px 1fr auto auto;gap:13px;align-items:center;padding:14px 16px;cursor:pointer;transition:.16s}
+.lhead:hover{background:rgba(224,112,58,.07)}
+.lico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--surf3);border:1px solid var(--line)}
+.lname{font-weight:700;font-size:14px}
+.lsub{font-size:11.5px;color:var(--mute);margin-top:2px}
+.lsum{font-family:var(--mono);font-size:clamp(1rem,2vw,1.35rem);font-weight:700;color:var(--amber);text-align:right}
+.lcaret{color:var(--mute);transition:.24s;font-size:12px}
+.lrow.open .lcaret{transform:rotate(90deg);color:var(--clay)}
+.lbody{display:none;padding:0 16px 16px 63px}
+.lrow.open .lbody{display:block;animation:slide .3s ease}
+@keyframes slide{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.lact{font-size:13px;color:var(--dim);background:rgba(53,198,168,.07);border-left:2px solid var(--zeol);padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:11px}
+.litems{display:grid;gap:5px;max-height:280px;overflow:auto;padding-right:5px}
+.li{display:grid;grid-template-columns:1fr auto auto;gap:11px;align-items:center;font-size:12.5px;padding:7px 10px;background:var(--surf);border:1px solid var(--line-soft);border-radius:8px;cursor:pointer;transition:.15s}
+.li:hover{border-color:var(--clay);transform:translateX(3px)}
+.li-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.li-m{font-family:var(--mono);color:var(--mute);font-size:11.5px}
+.li-v{font-family:var(--mono);color:var(--amber);font-weight:700}
+.buckets{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:15px}
+.bk{border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px;background:var(--surf)}
+.bk-l{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700}
+.bk-v{font-family:var(--mono);font-size:1.15rem;font-weight:700;margin-top:5px}
+
+/* ============ ГРАФИКИ ============ */
+.chart{width:100%;display:block;overflow:visible}
+.tt{position:fixed;z-index:80;pointer-events:none;background:rgba(20,16,10,.97);border:1px solid var(--clay);border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:var(--sh);opacity:0;transition:opacity .12s;max-width:290px}
+.tt.on{opacity:1}
+.tt b{color:var(--cream)}
+.tt .r{display:flex;justify-content:space-between;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:11px;font-size:11.5px;color:var(--dim);margin-top:11px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.hm{overflow:auto;padding-bottom:6px}
+.hm-g{display:grid;gap:3px;min-width:640px}
+.hm-c{aspect-ratio:2.1/1;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid rgba(0,0,0,.3);position:relative;cursor:default;transition:.15s}
+.hm-c:hover{transform:scale(1.07);z-index:2;border-color:var(--cream)}
+.hm-c.empty{background:repeating-linear-gradient(45deg,#171208,#171208 4px,#1d1610 4px,#1d1610 8px);color:#4a3c2c}
+.hm-h{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hm-r{font-size:12px;color:var(--dim);display:flex;align-items:center;padding-right:8px;white-space:nowrap;font-weight:600}
+.hm-w{position:absolute;top:2px;right:3px;font-size:9px;color:var(--danger)}
+
+/* ============ ЭКОНОМИКА ============ */
+.econ{display:grid;grid-template-columns:352px 1fr;gap:16px;align-items:start}
+.ctrl{position:sticky;top:calc(var(--fix) + 14px);border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(158deg,var(--surf2),var(--bg2));padding:16px;max-height:calc(100vh - var(--fix) - 30px);overflow:auto}
+.ctrl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ctrl-t{font-size:13px;font-weight:800;letter-spacing:.02em}
+.cg{margin-bottom:13px}
+.cg-l{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--dim);margin-bottom:5px;gap:8px}
+.cg-l b{font-family:var(--mono);color:var(--amber);font-size:12.5px}
+.cg input[type=range]{width:100%}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim);padding:7px 0;border-top:1px solid var(--line-soft)}
+.tog{width:40px;height:22px;border-radius:99px;background:var(--surf3);border:1px solid var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:.2s}
+.tog i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:.2s}
+.tog.on{background:linear-gradient(90deg,var(--leaf-deep),var(--leaf));border-color:transparent}
+.tog.on i{left:20px;background:#12200a}
+.ctrl-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.ctrl-btns .btn{width:100%;text-align:center}
+.eout{display:grid;gap:14px}
+.ekpi{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.warnbox{border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.07);border-radius:var(--rs);padding:11px 14px;font-size:12.5px;color:var(--dim)}
+.warnbox b{color:var(--amber)}
+
+/* ============ КАТЕГОРИИ / СВЕРКА ============ */
+.catrow{display:grid;grid-template-columns:150px 1fr 96px 76px;gap:13px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(58,44,32,.55)}
+.catrow:last-child{border-bottom:0}
+.catn{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.catn i{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.catbar{height:22px;border-radius:6px;background:var(--surf3);overflow:hidden;position:relative}
+.catbar i{display:block;height:100%;border-radius:6px;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+.catbar span{position:absolute;left:9px;top:0;line-height:22px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:#120d07}
+.catv{font-family:var(--mono);text-align:right;font-size:13px}
+.note{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px;margin-top:14px}
+.hy{display:grid;gap:11px}
+.hyc{border:1px solid var(--line);border-left:3px solid var(--accent,var(--amber));border-radius:var(--rs);padding:14px 16px;background:linear-gradient(120deg,var(--surf),var(--bg2))}
+.hy-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+.hy-t{font-weight:700;font-size:14px}
+.hy-b{font-size:13px;color:var(--dim)}
+.hy-e{font-family:var(--mono);font-size:11.5px;color:var(--mute);margin-top:8px;background:rgba(0,0,0,.3);padding:8px 10px;border-radius:7px;border:1px solid var(--line-soft);overflow-x:auto}
+.hy-e a{color:var(--zeol)}
+.check{display:grid;gap:8px}
+.ck{display:grid;grid-template-columns:22px 1fr;gap:11px;align-items:start;font-size:13.5px;color:var(--dim);padding:10px 13px;background:var(--surf);border:1px solid var(--line);border-radius:var(--rs)}
+.ck b{color:var(--text);display:block;font-size:13.5px;margin-bottom:2px}
+.ckm{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surf3);border:1px solid var(--line);color:var(--amber)}
+.ck.ok .ckm{background:rgba(168,224,95,.16);color:var(--leaf);border-color:rgba(168,224,95,.35)}
+
+/* ============ DRAWER ============ */
+#scrim{position:fixed;inset:0;background:rgba(6,4,2,.72);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:.28s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:70;background:linear-gradient(180deg,var(--bg2),var(--bg));border-left:1px solid var(--clay-deep);
+  transform:translateX(102%);transition:transform .34s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;box-shadow:-30px 0 70px -30px #000}
+#drawer.on{transform:none}
+.dr-h{padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,var(--surf2),var(--bg2));flex:0 0 auto}
+.dr-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
+.dr-t{font-size:15.5px;font-weight:800;line-height:1.28;letter-spacing:-.02em}
+.dr-x{border:1px solid var(--line);background:var(--surf);color:var(--dim);width:30px;height:30px;border-radius:8px;cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1}
+.dr-x:hover{border-color:var(--danger);color:var(--danger)}
+.dr-b{overflow:auto;padding:16px 18px 26px;flex:1 1 auto;display:grid;gap:15px;align-content:start}
+.dr-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dr-kk{background:var(--surf);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.dr-kk div:first-child{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:700}
+.dr-kk div:last-child{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:3px}
+.dr-sec{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--clay);font-weight:800;display:flex;align-items:center;gap:9px}
+.dr-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.stockbar{height:26px;border-radius:7px;overflow:hidden;display:flex;border:1px solid var(--line);font-family:var(--mono);font-size:10.5px;font-weight:700}
+.stockbar i{display:grid;place-items:center;font-style:normal}
+.stockbar .ok{background:linear-gradient(90deg,var(--leaf-deep),var(--leaf));color:#12200a}
+.stockbar .no{background:repeating-linear-gradient(45deg,#5c1f16,#5c1f16 5px,#7a2a1e 5px,#7a2a1e 10px);color:#FFD9D2}
+.dr-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--surf);flex:0 0 auto}
+.dr-f .btn{flex:1;text-align:center}
+.mini-f{display:grid;gap:5px}
+.mini-r{display:grid;grid-template-columns:96px 1fr 84px;gap:9px;align-items:center;font-size:12px}
+.mini-r .bn{height:16px;border-radius:4px;background:var(--surf3);overflow:hidden}
+.mini-r .bn i{display:block;height:100%;background:linear-gradient(90deg,var(--clay-deep),var(--clay))}
+.mini-r .vv{font-family:var(--mono);text-align:right;color:var(--cream)}
+.mini-r .nn{color:var(--mute);font-size:11px}
+
+/* ============ TOAST ============ */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);z-index:100;background:linear-gradient(145deg,var(--surf3),var(--surf));border:1px solid var(--leaf);
+  border-radius:11px;padding:11px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.26s;box-shadow:var(--sh);max-width:92vw}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:1px solid var(--leaf);background:transparent;color:var(--leaf);padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer}
+footer{border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg2),#080604);padding:34px clamp(14px,3vw,30px);position:relative;z-index:2}
+.f-in{max-width:1560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)}
+.f-in a{color:var(--dim)}
+.f-links{display:flex;gap:14px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1200px){
+  .hero-cols{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .econ{grid-template-columns:1fr}
+  .ctrl{position:static;max-height:none}
+  .ekpi{grid-template-columns:repeat(2,1fr)}
+  .buckets{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .two,.three{grid-template-columns:1fr}
+  .scen{grid-template-columns:1fr}
+  .nav-links{order:3;flex-basis:100%;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .nav-in{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px;max-width:100%}
+  :root{--nav-h:auto;--prov-h:auto;--fix:118px}
+  .brand{flex:1 1 auto;min-width:0}
+  .nav-act{flex:0 0 auto}
+  .prov{height:auto;flex-wrap:wrap;padding:6px 12px;gap:6px;row-gap:6px}
+  .prov .tag{font-size:9.5px;padding:2px 7px}
+  .fstage{grid-template-columns:1fr;gap:6px}
+  .fs-c{justify-self:start}
+  .catrow{grid-template-columns:110px 1fr 84px;gap:9px}
+  .catrow .catd{display:none}
+  .lhead{grid-template-columns:28px 1fr auto;gap:10px}
+  .lcaret{display:none}
+  .lbody{padding-left:16px}
+  .dr-k{grid-template-columns:repeat(2,1fr)}
+  .hero-top{flex-direction:column;align-items:stretch;gap:8px}
+  .period{width:100%;display:grid;grid-template-columns:1fr;gap:4px;padding:4px}
+  .period button{width:100%;justify-content:space-between;padding:9px 12px;font-size:12px;white-space:normal;text-align:left}
+  .period button .mini{margin-left:auto;flex-shrink:0}
+  #heroProv{align-self:flex-start;max-width:100%;white-space:normal;line-height:1.35}
+  .hero-in{padding:0 12px}
+  section{padding:36px 12px}
+  .demobar{padding:7px 12px;font-size:11.5px;line-height:1.4}
+  .leak-row{flex-wrap:wrap}
+  .leak-row span:last-child{white-space:normal}
+}
+@media(max-width:560px){
+  .kpis{grid-template-columns:1fr 1fr;gap:9px}
+  .kpi{padding:11px 12px}
+  .kpi-v{font-size:1.15rem}
+  .buckets{grid-template-columns:1fr}
+  .ekpi{grid-template-columns:1fr 1fr}
+  .fld{width:100%}
+  .fld input{width:100%;min-width:0}
+  .tools{flex-direction:column;align-items:stretch}
+  .pills{width:100%}
+  .hero-title{font-size:clamp(2.4rem,14vw,3.6rem);word-break:break-word}
+  .hero-sub{font-size:14px}
+  td.nm,th.nm{min-width:140px;max-width:160px}
+  .nm-t{max-width:150px}
+  .nav-act .btn.gh{display:none}
+  .btn{padding:7px 10px;font-size:12px}
+  .brand-s{font-size:9.5px}
+  .tw{max-height:70vh;-webkit-overflow-scrolling:touch}
+  .slider-row{flex-direction:column;align-items:stretch}
+  .sc-v{font-size:1.35rem}
+  .leak{padding:14px}
+  .leak-v{font-size:1.7rem}
+  footer .f-in{flex-direction:column;gap:12px}
+  .f-links{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  .nav,.demobar,#drawer,#scrim,#toast,.grain,#granules,.tools,.ctrl,.dr-f,.btn,.period{display:none!important}
+  body{background:#fff;color:#111}
+  section{padding:16px 0;max-width:none;page-break-inside:auto}
+  .card,.kpi,.sc,.loss,.tw{background:#fff!important;border-color:#bbb!important;box-shadow:none!important}
+  .hero-title{color:#111;-webkit-text-fill-color:#111}
+  .tw{max-height:none;overflow:visible}
+  .lead,.kpi-s,.lsub,.note{color:#444}
+  .kpi-v,.fs-v,.sc-v,.lsum{color:#111}
+  .lbody{display:block!important}
+  .reveal{opacity:1!important;transform:none!important}
+  tbody td,thead th{color:#111}
+  td.nm,th.nm{position:static}
+  .hero-bg{display:none}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <div class="brand-m">H</div>
+      <div><div class="brand-t">Hury</div><div class="brand-s">аналитика · Ozon</div></div>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#svodka">Сводка</a><a href="#poteri">Потери</a><a href="#voronka">Воронка SKU</a>
+      <a href="#matrica">Матрица</a><a href="#ekonomika">Экономика</a><a href="#sezon">Сезонность</a>
+      <a href="#kategorii">Категории</a><a href="#gigiena">Проверка</a><a href="#dannye">Данные</a>
+    </nav>
+    <div class="nav-act">
+      <button class="btn gh sm" id="btnCopyAll">Сводка</button>
+      <button class="btn pri sm" id="btnPrint">Печать</button>
+    </div>
+  </div>
+  <div class="prov">
+    <span class="tag fact"><i class="dot"></i>Факт · Товары.xlsx · 74 SKU</span>
+    <span class="tag fact"><i class="dot"></i>Факт · Категория.xlsx · 6 категорий</span>
+    <span class="tag calc"><i class="dot"></i>Расчёт по выгрузке</span>
+    <span class="tag demo"><i class="dot"></i>Демо · экономика, сезонность, 7/90 дней</span>
+  </div>
+</header>
+<div class="demobar" id="demobar"></div>
+
+<main>
+<!-- ================= HERO ================= -->
+<section id="hero">
+  <div class="hero-bg"><canvas id="granules"></canvas></div>
+  <div class="hero-in">
+    <div class="hero-top">
+      <div class="period" id="periodSw">
+        <button data-p="28" class="on">06.11 — 03.12.2026 · 28 дней <span class="mini f">ФАКТ</span></button>
+        <button data-p="7">7 дней <span class="mini">ДЕМО</span></button>
+        <button data-p="90">90 дней <span class="mini">ДЕМО</span></button>
+      </div>
+      <span class="tag mute" id="heroProv">Источник: выгрузка Ozon «Товары» + «Категории»</span>
+    </div>
+    <h1 class="hero-title">Hury</h1>
+    <p class="hero-sub">Грунты, дренаж, перлит и минеральные субстраты. <b>74 артикула</b>, <b>6 категорий</b>, один бренд. Ниже — где ассортимент теряет деньги и что чинить первым.</p>
+    <div class="hero-cols">
+      <div>
+        <div class="kpis" id="heroKpis"></div>
+      </div>
+      <div class="leak">
+        <div class="leak-h"><i class="dot"></i>Главная утечка среза</div>
+        <div class="leak-v" id="leakV">—</div>
+        <div class="leak-t" id="leakT">—</div>
+        <div class="leak-list" id="leakList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 СВОДКА ================= -->
+<section id="svodka">
+  <div class="eyebrow reveal">01 · Сводка</div>
+  <h2 class="h2 reveal">Что произошло за 28 дней</h2>
+  <p class="lead reveal">Все цифры этого блока посчитаны из выгрузки «Товары» по 74 артикулам. Воронка построена на реальных показах и просмотрах карточки; шаг «в корзину» — расчётный, из конверсий Ozon.</p>
+  <div class="two">
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:13px">Воронка среза <span class="tag calc" style="margin-left:auto">расчёт</span></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="note" id="funnelNote"></div>
+    </div>
+    <div class="reveal" style="display:grid;gap:14px">
+      <div class="card pad">
+        <div class="dr-sec" style="margin-bottom:13px">Что это означает</div>
+        <div id="meaning" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="card pad">
+        <div class="dr-sec" style="margin-bottom:13px">ABC по выручке <span class="tag fact" style="margin-left:auto">факт</span></div>
+        <div id="abcBox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 ПОТЕРИ ================= -->
+<section id="poteri">
+  <div class="eyebrow reveal">02 · Где деньги</div>
+  <h2 class="h2 reveal">Список потерь в рублях</h2>
+  <p class="lead reveal">Правила прогоняют все 74 артикула и переводят каждое срабатывание в рубли за период. Строки отсортированы по сумме: первая — самая дорогая проблема. Упущенная выручка, прямые расходы и замороженный сток считаются раздельно — складывать их в одну цифру некорректно.</p>
+  <div class="scen reveal" id="scen"></div>
+  <div class="slider-row reveal">
+    <span style="font-size:12.5px;color:var(--dim);white-space:nowrap">Понижающий коэффициент спроса</span>
+    <input type="range" id="kSlider" min="0.2" max="1" step="0.05" value="0.6">
+    <b class="mono" id="kVal" style="color:var(--amber)">0,60</b>
+    <span style="font-size:11.5px;color:var(--mute)">часть спроса уходит к конкурентам и не возвращается</span>
+  </div>
+  <div class="loss reveal" id="lossList"></div>
+  <div class="buckets reveal" id="buckets"></div>
+  <div class="note reveal">Оценка упущенной выручки — не факт продаж. Ozon помечает день как «без остатка», если товар недоступен хотя бы в части кластеров, поэтому калибровка и верхняя граница — сценарии, а не бухгалтерия. База — колонка «Упущенные продажи» самой площадки.</div>
+
+  <div class="card pad reveal" style="margin-top:18px">
+    <div class="dr-sec" style="margin-bottom:12px">Точки роста — не потери, а недоработка <span class="tag fact" style="margin-left:auto">факт</span></div>
+    <p style="font-size:13px;color:var(--dim)">Артикулы с конверсией выше средней по срезу, высоким выкупом и нулём дней продвижения. Реклама на них не шла вообще — при живой воронке это самый дешёвый рост.</p>
+    <div class="litems" id="growthList" style="max-height:none"></div>
+  </div>
+</section>
+
+<!-- ================= 03 ВОРОНКА SKU ================= -->
+<section id="voronka">
+  <div class="eyebrow reveal">03 · Артикулы</div>
+  <h2 class="h2 reveal">Воронка и приоритеты по каждому SKU</h2>
+  <p class="lead reveal">Полная таблица выгрузки: показы, карточка, корзина, заказы, выкуп, ДРР, сток. Нажмите строку — откроется разбор артикула с воронкой, экономикой и готовым действием.</p>
+  <div class="tools reveal">
+    <label class="fld"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Поиск: название, артикул, линейка  ( / )" autocomplete="off"></label>
+    <label class="fld"><span style="font-size:11px;color:var(--mute)">Категория</span><select id="fCat"></select></label>
+    <label class="fld"><span style="font-size:11px;color:var(--mute)">Формат</span><select id="fSize"></select></label>
+    <label class="fld"><span style="font-size:11px;color:var(--mute)">Схема</span><select id="fScheme"><option value="all">все</option><option value="FBO">FBO</option><option value="FBO+FBS">FBO+FBS</option></select></label>
+    <div class="pills" id="flags"></div>
+  </div>
+  <div class="tools reveal" style="margin-top:-4px">
+    <div class="pills">
+      <button class="pill on" id="vmDir">Директор</button>
+      <button class="pill" id="vmAna">Аналитик</button>
+    </div>
+    <div class="pills" id="views"></div>
+    <button class="pill" id="saveView">＋ Сохранить вид</button>
+    <button class="btn sm gh" id="resetF">Сбросить</button>
+    <button class="btn sm" id="csvSku">CSV ↓</button>
+  </div>
+  <div class="meta-line reveal" id="tblMeta"></div>
+  <div class="tw reveal" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ================= 04 МАТРИЦА ================= -->
+<section id="matrica">
+  <div class="eyebrow reveal">04 · Матрица решений</div>
+  <h2 class="h2 reveal">ДРР против конверсии и дыры в ассортименте</h2>
+  <p class="lead reveal">Слева — где реклама дорогая, а отдача слабая. Справа — какие форматы линейки не поддерживаются стоком. Оба графика на реальных данных выгрузки.</p>
+  <div class="two">
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:10px">ДРР × конверсия показ→заказ <span class="tag fact" style="margin-left:auto">факт</span></div>
+      <svg class="chart" id="scatter" viewBox="0 0 900 470" role="img" aria-label="Диаграмма рассеяния ДРР и конверсии"></svg>
+      <div class="legend" id="scatterLegend"></div>
+      <div class="note" id="scatterNote"></div>
+    </div>
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:10px">Выручка: линейка × формат
+        <span class="pills" style="margin-left:auto">
+          <button class="pill sm on" data-hm="грунт">Грунт</button>
+          <button class="pill sm" data-hm="дренаж">Дренаж</button>
+          <button class="pill sm" data-hm="все">Все</button>
+        </span>
+      </div>
+      <div class="hm"><div class="hm-g" id="heat"></div></div>
+      <div class="note" id="heatNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 ЭКОНОМИКА ================= -->
+<section id="ekonomika">
+  <div class="eyebrow reveal">05 · Экономика <span class="tag demo">демо-параметры</span></div>
+  <h2 class="h2 reveal">Юнит-экономика: цена, объём, логистика</h2>
+  <p class="lead reveal">Цена, объём в литрах, ДРР и выкуп по каждому артикулу — <b style="color:var(--leaf)">реальные из выгрузки</b>. Себестоимость, комиссия, тарифы логистики и налог — <b style="color:var(--amber)">демо-значения</b>: в файлах их нет. Двигайте ползунки — модель пересчитывается мгновенно, включая список убыточных SKU и замороженный сток в блоке потерь.</p>
+  <div class="econ">
+    <div class="ctrl reveal" id="ctrl">
+      <div class="ctrl-h"><span class="ctrl-t">Параметры модели</span><span class="tag demo">демо</span></div>
+      <div id="ctrlBody"></div>
+      <div class="ctrl-btns">
+        <button class="btn sm" id="econReset">Сброс</button>
+        <button class="btn sm" id="econRand">Случайный сценарий</button>
+        <button class="btn sm pri" id="econCsv" style="grid-column:1/-1">Экспорт расчёта CSV ↓</button>
+      </div>
+    </div>
+    <div class="eout">
+      <div class="warnbox reveal" id="econWarn"></div>
+      <div class="ekpi reveal" id="econKpi"></div>
+      <div class="card pad reveal">
+        <div class="dr-sec" style="margin-bottom:10px">Куда уходит цена · водопад по артикулу</div>
+        <svg class="chart" id="waterfall" viewBox="0 0 900 380" role="img" aria-label="Водопад юнит-экономики"></svg>
+        <div class="note" id="wfNote"></div>
+      </div>
+      <div class="reveal">
+        <div class="meta-line" id="econMeta"></div>
+        <div class="tw" style="max-height:430px"><table id="econTbl"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 СЕЗОННОСТЬ ================= -->
+<section id="sezon">
+  <div class="eyebrow reveal">06 · Сезонность <span class="tag demo">демо</span></div>
+  <h2 class="h2 reveal">Заказы по месяцам · 12 месяцев</h2>
+  <p class="lead reveal">В выгрузках только 28-дневное окно — истории по месяцам нет. Кривая ниже — модель сезонности категории «Дом и сад / субстраты», привязанная к реальной выручке среза (ноябрь). Форма кривая модельная, ноябрьский столбец — факт.</p>
+  <div class="card pad reveal">
+    <div class="tools" style="margin-bottom:12px">
+      <div class="pills"><button class="pill on" data-sm="rev">Выручка ₽</button><button class="pill" data-sm="qty">Заказы, шт</button></div>
+      <span class="tag demo" style="margin-left:auto">демо-кривая · якорь — факт</span>
+    </div>
+    <svg class="chart" id="season" viewBox="0 0 980 400" role="img" aria-label="Сезонность по месяцам"></svg>
+    <div class="three" style="margin-top:16px" id="seasonNotes"></div>
+  </div>
+</section>
+
+<!-- ================= 07 КАТЕГОРИИ ================= -->
+<section id="kategorii">
+  <div class="eyebrow reveal">07 · Категории <span class="tag fact">факт · Категория.xlsx</span></div>
+  <h2 class="h2 reveal">Категории продавца и сверка двух выгрузок</h2>
+  <p class="lead reveal">Данные файла «Категории» за 06.11 — 03.12.2026. Выгрузка отфильтрована по продавцу Hury, поэтому «число продавцов» и «число брендов» = 1. Доля топ-5 — концентрация категории на площадке целиком, не доля Hury.</p>
+  <div class="two">
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:12px">Структура выручки по категориям</div>
+      <div id="catBars"></div>
+      <div class="note">Средняя цена в отсыпке — 917 ₽ против 230–249 ₽ в субстратах. Это единственный高价-сегмент ассортимента, и он падает быстрее всех: −35%.</div>
+    </div>
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:12px">Сверка: товары против категорий</div>
+      <div class="tw" style="max-height:none;border:0"><table id="reconTbl"><thead></thead><tbody></tbody></table></div>
+      <div class="note" id="reconNote"></div>
+    </div>
+  </div>
+  <div class="card pad reveal" style="margin-top:16px">
+    <div class="dr-sec" style="margin-bottom:12px">Показатели категорий из выгрузки площадки</div>
+    <div class="tw" style="max-height:none"><table id="catTbl"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= 08 ПРОВЕРКА ================= -->
+<section id="gigiena">
+  <div class="eyebrow reveal">08 · Проверка карточек <span class="tag fact">факт</span></div>
+  <h2 class="h2 reveal">Что нашлось в самих данных</h2>
+  <p class="lead reveal">Ошибки категории и бренда, дубли уценки, мёртвые форматы и названия без фасовки. На 74 позициях это видно сразу; на тысячах SKU такие же проверки экономят дни ручной работы.</p>
+  <div class="hy" id="hygiene"></div>
+</section>
+
+<!-- ================= 09 ДАННЫЕ ================= -->
+<section id="dannye">
+  <div class="eyebrow reveal">09 · Данные и методика</div>
+  <h2 class="h2 reveal">Что нужно от вас, чтобы демо стало фактом</h2>
+  <div class="two">
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:12px">Чего не хватает в текущих файлах</div>
+      <div class="check" id="needList"></div>
+      <button class="btn sm" id="copyNeed" style="margin-top:13px">Скопировать список</button>
+    </div>
+    <div class="card pad reveal">
+      <div class="dr-sec" style="margin-bottom:12px">Методика расчётов</div>
+      <div id="method" style="display:grid;gap:11px;font-size:13px;color:var(--dim)"></div>
+    </div>
+  </div>
+  <div class="card pad reveal" style="margin-top:16px">
+    <div class="dr-sec" style="margin-bottom:12px">Границы отчёта</div>
+    <p style="font-size:13.5px;color:var(--dim)">Отчёт собран по двум файлам продавца Hury: «Товары» (74 строки, окно 28 дней) и «Категории» (6 строк, 06.11 — 03.12.2026). Реальные значения не изменены. Расчётные величины помечены биркой «расчёт», модельные — «демо». Периоды 7 и 90 дней построены от реального среза 28 дней — чтобы показать, как отчёт выглядит в другом окне. Это не выгрузка площадки. Данных других продавцов в файле нет.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-in">
+    <div>© 2026 · Отчёт подготовлен для <b style="color:var(--cream)">Hury</b> · срез 06.11 — 03.12.2026<br>
+      Аналитика: ИП Шумелкин Евгений Александрович</div>
+    <div class="f-links">
+      <a href="https://shumelkin-audit.ru" target="_blank" rel="noopener">shumelkin-audit.ru</a>
+      <a href="https://t.me/eshumelkin" target="_blank" rel="noopener">Telegram</a>
+      <a href="tel:+79289674145">+7 928 967-41-45</a>
+      <a href="mailto:super_shume@mail.ru?subject=Hury%20%C2%B7%20аналитика%20Ozon">Почта</a>
+    </div>
+  </div>
+</footer>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-hidden="true" aria-label="Разбор артикула"></aside>
+<div class="tt" id="tt"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ==================================================================
+   ДАННЫЕ ИЗ EXCEL · Товары.xlsx (74 SKU) · окно 28 дней
+   [id,name,cat,size,family,tag,rev,dyn,qty,price,minPrice,buyout,lost,oos,
+    dayRub,dayQty,stock,scheme,vol,imp,searchV,cardV,cartS,cartC,discMed,
+    promoShare,promoDays,advDays,drr,created,reviews,rating,brand]
+   ================================================================== */
+const RAW=[
+[5134476955,"Грунт для Замиокулькаса. 5Л, HURY","Грунт","5 л","Замиокулькас","top",1291302,11,5201,248,20,94.8,0,5,45164,181,3958,"FBO",4.9,887895,151247,31568,1.97,18.79,0,6.9,5,27,5.8,"2026-07-19",3228,4.9,"Hury"],
+[5793612562,"Керамзит для растений и цветов HURY, 5-10 мм, 5л, дренаж","Дренаж","5 л","Керамзит","top",1004660,90,4803,209,9,95.4,0,13,34339,164,2762,"FBO",7.4,885605,87657,25996,3.18,19.48,-15.2,7.2,13,27,8.3,"2026-09-14",1191,4.9,"Hury"],
+[4132113301,"Цеолит вулканический для растений и цветов HURY, 3-5мм, 3л","Дренаж","3 л","Цеолит","top",766359,-17,3147,244,16,95,0,7,27892,114,2289,"FBO",4.7,586021,87450,29570,2.18,17.65,0.1,5.6,5,27,5.2,"2026-04-29",2615,4.9,"Hury"],
+[3902311682,"Минеральный грунт для кактусов и суккулентов, денежного дерева, алоэ и калатеи, каланхоэ и литопсов. 3Л, HURY","Грунт","3 л","Кактусы","top",755763,-32,3092,244,20,95,0,7,26628,109,2571,"FBO",4.6,624747,74278,25717,1.78,16.31,0,5.3,5,27,4.6,"2026-04-10",3009,4.8,"Hury"],
+[3281899386,"Древесный уголь для растений. Антисептический компонент для почвы и грунта 3-9 мм. 3Л, HURY","Грунт","3 л","Уголь","top",680960,5,2754,247,20,97.2,0,9,24296,98,429,"FBO",4.7,230474,41962,9690,6.47,24.61,0,7.2,4,27,1,"2025-12-24",993,4.9,"Hury"],
+[6172280415,"Агроперлит для растений и цветов, дренаж, HURY, 5л, ZIPLOCK","Перлит","5 л","Перлит","top",641849,40745,2685,239,20,94.7,0,16,20877,87,2829,"FBO+FBS",4.1,280161,81942,14426,3.3,15.38,0,12.9,4,24,6.9,"2026-10-28",202,4.9,"Hury"],
+[4731197753,"Диатомит обожженный для растений и цветов HURY, 2-5мм, 3л","Дренаж","3 л","Диатомит","",633497,-9,2607,243,67,93.2,0,null,0,0,0,"FBO",4.2,700293,70694,26221,2.25,16.35,0,0,0,0,7.2,"2026-06-14",2720,4.9,"Hury"],
+[5482636360,"Грунт для цитрусовых растений, лимона, мандарина, авокадо и мяты, манго и др. 5л, HURY","Грунт","5 л","Цитрусовые","top",489229,-14,1969,248,26,94,0,9,17517,70,656,"FBO",6.4,212345,47827,11880,2.12,14.84,0,6.5,5,27,3.9,"2026-08-15",1003,4.9,"Hury"],
+[5328905541,"Грунт для пальм и фикусов, драцен, самшита, лавра, маслин, эвкалипта, юкк. 5Л, HURY","Грунт","5 л","Пальмы","top",456783,32,1847,247,17,94.2,0,8,16014,65,1022,"FBO",6,189576,54760,12792,1.49,13.14,0,6.3,5,27,3.9,"2026-08-03",471,4.9,"Hury"],
+[5482623511,"Торф нейтральный для растений и цветов, HURY, 5Л, удобрение","Торф","5 л","Торф","top",401974,-24,1642,245,137,95.7,0,7,14550,59,2024,"FBO",4.9,494314,85362,11910,1.28,20.26,0.1,6.2,5,27,7.7,"2026-08-15",1070,4.9,"Hury"],
+[5793574589,"Грунт для Толстянки. 5Л, HURY","Грунт","5 л","Толстянка","",372405,-2,1513,246,76,94.3,0,null,0,0,0,"FBO",4.9,186081,36242,10058,2.65,15.31,0,0,0,0,4.9,"2026-09-14",483,4.9,"Hury"],
+[4881084978,"Угольная пудра для растений, 500мл, Hury","Удобрение","500 мл","Пудра","top",356439,-28,1439,248,21,96.9,0,6,12718,51,2079,"FBO",1.5,290548,40479,8633,2.75,25.72,0.1,6.1,5,27,4.8,"2026-06-28",1490,4.9,"Hury"],
+[4132119335,"Цеолит вулканический для растений и цветов HURY, 5-8мм, 3л","Дренаж","3 л","Цеолит","",329141,-19,1353,243,16,95.5,0,null,0,0,0,"FBO",4.8,361679,39663,19440,1.23,15.55,0,0,0,0,6.5,"2026-04-29",1540,4.9,"Hury"],
+[5134497865,"Грунт для хвойных растений и голубики, туи и бонсай, ели, можжевельника, елки и кедра. 5л, HURY","Грунт","5 л","Хвойные","top",324537,-9,1317,246,21,94.3,0,5,11520,47,1393,"FBO",5.7,292794,51792,12662,1.36,10.74,0,6.1,5,27,6.2,"2026-07-19",1139,4.9,"Hury"],
+[5793607141,"Керамзит для растений и цветов HURY, 10-20 мм, 5л, дренаж","Дренаж","5 л","Керамзит","",295217,36,1466,201,14,93.8,0,9,9860,49,1820,"FBO",4.9,235861,34652,12015,2.17,14.19,1.7,10,8,27,6.8,"2026-09-14",480,4.9,"Hury"],
+[3664016276,"Пеностекло для растений и цветов HURY, 3-5мм, 3л","Дренаж","3 л","Пеностекло","",278071,-32,1135,245,20,93.2,0,15,10503,43,81,"FBO",3.5,211557,24775,9008,2.96,17.41,0,1.3,4,22,2.8,"2026-03-16",1662,4.9,"Hury"],
+[5134465062,"Грунт для Сансевиерии. 5Л, HURY","Грунт","5 л","Сансевиерия","",238884,-28,941,254,21,93.9,0,13,8649,34,221,"FBO",7.4,148452,31839,10431,1.72,8.88,0,2.3,5,16,3.5,"2026-07-19",969,4.9,"Hury"],
+[5134484579,"Грунт для Монстеры. 5Л, HURY","Грунт","5 л","Монстера","",215785,19,874,247,22,95.3,0,null,0,0,0,"FBO",5.5,162583,29511,10746,1.77,7.12,0,0,0,0,5.6,"2026-07-19",386,4.9,"Hury"],
+[5430716606,"Грунт для ароидных растений: замиокулькаса, спатифиллума, антуриума, монстеры и др. 5Л, HURY","Грунт","5 л","Ароидные","",208646,18,851,245,17,95,0,6,7280,30,865,"FBO",3.7,146289,41988,10055,1.03,10.98,0,6,5,27,6.3,"2026-08-11",482,4.9,"Hury"],
+[3664042954,"Пеностекло для растений и цветов HURY, 5-10мм, 3л","Дренаж","3 л","Пеностекло","",180878,-25,745,243,20,95.4,0,14,6559,27,94,"FBO",4.2,125640,23485,7402,1.49,15.13,0,6.4,5,22,3.5,"2026-03-16",1683,4.9,"Hury"],
+[5328939692,"Грунт для Спатифиллума. 5Л, HURY","Грунт","5 л","Спатифиллум","",177135,-24,696,255,54,94.3,74092,22,9251,36,0,"FBO",6.9,129212,28436,6984,1.58,14.28,7.7,0.3,2,15,6.1,"2026-08-03",593,4.9,"Hury"],
+[5482648842,"Грунт для Томатов и Перцев. БиоДобавка. 5л, HURY","Грунт","5 л","Томаты","",174641,-4,700,249,109,96.8,0,9,6161,25,881,"FBO",4.9,131399,27705,7595,1.23,9.57,0.2,6.9,4,27,5.5,"2026-08-15",257,4.9,"Hury"],
+[6134702325,"Грунт для Роз, Пионов, Бегоний и герани. 5Л, HURY","Грунт","5 л","Розы","",160040,1130,650,246,65,93.5,0,8,5577,23,977,"FBO+FBS",4.9,126972,36518,4853,1.31,14.27,0,4.9,5,27,7.1,"2026-10-24",84,4.9,"Hury"],
+[4731173573,"Диатомит обожженный для растений и цветов HURY, 1-3мм, 3л","Дренаж","3 л","Диатомит","",153736,-14,634,242,18,93.8,0,null,0,0,0,"FBO",3,165447,21929,8690,1.39,13.32,0,0,0,0,4.5,"2026-06-14",755,4.9,"Hury"],
+[4132055443,"Грунт для орхидей. 3Л, HURY","Грунт","3 л","Орхидеи","",143737,-10,592,243,61,94.7,0,9,5084,21,858,"FBO",5.2,183991,28352,6116,1.04,17.02,0,7.5,4,26,8.6,"2026-04-29",615,4.8,"Hury"],
+[5045792763,"Керамзит для растений и цветов HURY, 0-5 мм, 3л, дренаж","Дренаж","3 л","Керамзит","",120761,-2,493,245,162,90.8,0,8,4251,17,516,"FBO",3,110129,19773,7702,1.45,9.82,0,4.3,5,27,6.4,"2026-07-12",331,4.9,"Hury"],
+[5072556016,"Мрамор белый галтованный, 20-40мм, 20кг, Hury","Отсыпка","20 кг","Мрамор","lead",110440,-34,83,1331,663,95.1,0,16,4773,3,146,"FBO",21.7,63016,15292,4372,0.26,7.91,0,0,1,25,5.9,"2026-07-14",76,4.8,"Hury"],
+[4731209096,"Диатомит обожженный для растений и цветов HURY, 6-12мм, 3л","Дренаж","3 л","Диатомит","",99837,-2,407,245,168,93.3,0,11,3486,14,187,"FBO",3,156855,15919,8112,0.89,11.18,0,6.9,4,27,6.5,"2026-06-14",494,4.9,"Hury"],
+[6333816788,"Грунт для Спатифиллума. 5Л, HURY ZIPLOCK","Грунт","5 л","Спатифиллум","super",96762,null,427,227,16,97.8,0,21,4752,21,608,"FBO+FBS",4.9,47431,19671,2515,1.93,16.18,0,23.3,3,11,6.2,"2026-11-12",30,4.9,"Hury"],
+[3664074258,"Пеностекло для растений и цветов HURY, 10-20мм, 3л","Дренаж","3 л","Пеностекло","",93745,-18,392,239,176,96,0,13,3343,14,663,"FBO",2.6,99962,15316,5032,1.18,11.8,0,6.4,4,27,6.9,"2026-03-16",1159,4.9,"Hury"],
+[2345798704,"Агроперлит для растений и цветов, дренаж, HURY, 24л","Перлит","24 л","Перлит","lead",86549,-22,74,1170,95,74.3,0,12,3064,3,40,"FBO",20,28757,8268,3425,0.42,4.02,0,0,1,0,2.3,"2025-06-23",302,4.9,"Hury"],
+[6134657996,"Грунт для Аглаонемы. 5Л, HURY","Грунт","5 л","Аглаонема","",78924,2092,324,244,174,94.1,0,7,2651,11,950,"FBO+FBS",4.9,69328,23364,3965,1.15,9.93,0,12.7,5,27,7.4,"2026-10-24",36,4.9,"Hury"],
+[5649038839,"Агроперлит для растений и цветов, дренаж, HURY, 5л","Перлит","5 л","Перлит","",78796,-88,333,237,99,90.5,19170,24,3793,16,0,"FBO",7.7,110931,8187,5050,2.57,9.96,11,0.3,1,0,0,"2026-08-30",947,4.9,"Hury"],
+[6282361079,"Агроперлит для растений и цветов, дренаж, HURY, 2л, ZIPLOCK","Перлит","2 л","Перлит","super",78679,null,441,178,12,91.1,0,null,0,0,0,"FBO+FBS",3.5,80020,19236,4246,1.63,11.51,0,0,0,0,7.6,"2026-11-08",19,4.9,"Hury"],
+[5482682439,"Грунт для Антуриума. 5Л, HURY","Грунт","5 л","Антуриум","",60143,-6,244,246,149,94.2,0,7,2108,9,923,"FBO",6.2,54773,13510,5533,0.73,6.72,0,7.4,5,27,4.7,"2026-08-15",176,4.9,"Hury"],
+[5949878747,"Минеральный грунт для всех растений, 1Л, HURY","Грунт","1 л","Минеральный","",57738,103,337,171,46,96.7,0,null,0,0,0,"FBO+FBS",1.4,63481,6652,8286,2.25,8.06,0,0,0,0,0.9,"2026-10-04",86,4.8,"Hury"],
+[6333808607,"Грунт для Сансевиерии. 5Л, HURY ZIPLOCK","Грунт","5 л","Сансевиерия","super",57227,null,255,224,115,95.6,0,null,0,0,0,"FBO+FBS",7,34509,13559,1554,1.41,11.96,0,0,0,0,4.9,"2026-11-12",16,4.9,"Hury"],
+[6282354076,"Керамзит для растений и цветов HURY, 5-10 мм, 2л, дренаж","Дренаж","2 л","Керамзит","super",52700,null,312,169,87,95.1,0,20,2393,14,943,"FBO+FBS",4,89167,5232,5489,1.03,9.2,16.4,17.4,4,15,5.9,"2026-11-08",34,4.9,"Hury"],
+[4793478248,"Минеральный грунт для кактусов и суккулентов плюс, денежного дерева, алоэ и калатеи, каланхоэ и литопсов. 6Л, HURY плюс.","Грунт","6 л","Кактусы","",48337,-34,72,671,246,93,0,15,1704,3,49,"FBO",4.9,44384,17682,1695,0.45,12.38,4.1,1.4,1,0,11.7,"2026-06-18",160,4.9,"Hury"],
+[2093455515,"Универсальное органическое удобрение жидкое для комнатных растений, рассады, клубники, овощей, газона. HURY, 500мл","Удобрение","500 мл","Удобрение","",41153,10,154,267,230,98.7,0,11,1458,5,315,"FBO",1.7,28522,4116,1185,1.6,24.97,0,6.5,4,0,0,"2025-05-02",1281,4.9,"Hury"],
+[4207127129,"Мрамор белый галтованный, 20-40мм, Hury","Отсыпка","н/д","Мрамор","",38582,-28,61,632,308,98.2,0,null,0,0,0,"FBO",4.7,78906,12263,3432,0.13,5.82,0,0,0,0,12.3,"2026-05-06",383,4.8,"Hury"],
+[2379141177,"Керамзит для растений и цветов HURY, 10-20 мм, 24л, дренаж","Дренаж","24 л","Керамзит","top",33582,40,27,1244,1084,88.8,0,12,1257,1,87,"FBO",20,17452,2642,3819,0.37,1.64,0,7.4,3,0,1.7,"2025-06-29",76,4.9,"Hury"],
+[2353082569,"Керамзит для растений и цветов HURY, 5-10 мм, 24л, дренаж","Дренаж","24 л","Керамзит","top",28515,0,23,1240,887,81.8,0,16,948,1,36,"FBO",29.6,17689,3189,2981,0.15,3.15,0,0,1,0,2.8,"2025-06-24",82,4.9,"Hury"],
+[4162604162,"Доломитовая мука для растений (известняковая). Hury, 1кг","Удобрение","1 кг","Доломитка","",25934,-63,142,183,16,87.3,0,6,928,5,763,"FBO",1.4,54465,9664,1169,1.31,20.35,0,2.1,3,7,10.3,"2026-05-02",1121,4.9,"Hury"],
+[4207113660,"Мрамор белый галтованный, 10-20мм, Hury","Отсыпка","н/д","Мрамор","top",24860,-40,36,691,609,86.1,0,11,888,1,214,"FBO",4,8729,1514,1620,0.39,4.87,0,5.6,3,0,0,"2026-05-06",248,4.8,"Hury"],
+[1949811487,"Керамзит для растений и цветов HURY, 5-10 мм, 3 л, дренаж","Дренаж","3 л","Керамзит","",10706,-91,71,151,114,90.1,0,26,366,2,1,"FBO",2.6,26011,293,1439,4.43,8.82,3.2,2.8,2,0,0,"2025-03-18",10908,4.9,"Hury"],
+[5045695514,"Мрамор черно-белый галтованный, 20-40мм, Hury","Отсыпка","н/д","Мрамор","",9730,-35,14,695,384,92.8,0,18,389,1,57,"FBO",3,6853,1008,1641,0.29,3.77,0,0,1,0,0,"2026-07-12",49,4.8,"Hury"],
+[3362301991,"Керамзит для растений и цветов HURY, 10-20 мм, 3л, дренаж","Дренаж","3 л","Керамзит","",5828,-88,37,158,112,94.5,8383,28,543,3,0,"FBO",2.6,20128,486,1369,3.08,7.59,0,0,0,0,0,"2026-01-10",1414,4.9,"Hury"],
+[3903145752,"Грунт для пальм и фикусов, драцен, самшита, лавра, маслин, эвкалипта, юкк. 3Л, HURY","Грунт","3 л","Пальмы","",4870,931,26,187,154,80.7,15635,28,711,4,0,"FBO",2.6,13464,986,1216,1.01,5.92,17.3,11.1,1,0,0,"2026-04-10",405,4.9,"Hury"],
+[6432629463,"Керамзит для растений и цветов HURY, 5-10 мм, 5л, дренаж, ZIPLOCK","Дренаж","5 л","Керамзит","super",4655,null,18,259,238,100,0,27,461,2,1,"FBO+FBS",4.9,4350,126,1906,3.17,3.09,0,22.2,2,0,0,"2026-11-21",1,4.9,"Рабаз"],
+[4207084984,"Мрамор белый галтованный, 5-10мм, Hury","Отсыпка","н/д","Мрамор","",3950,-65,6,658,608,100,0,0,93,0,110,"FBO",3,6385,990,1136,0.7,3.87,0,16.7,1,0,0,"2026-05-06",114,4.8,"Hury"],
+[1894981364,"Агроперлит для растений и цветов, дренаж, HURY, 3л","Перлит","3 л","Перлит","",3030,-72,19,159,143,94.7,17185,28,716,5,0,"FBO",3,14448,259,455,1.93,9.23,0,0,0,0,0,"2025-02-23",6537,4.9,"Hury"],
+[1420562690,"Керамзит для растений и цветов HURY, 5-10 мм, 1Л, дренаж","Дренаж","1 л","Керамзит","",1931,-92,22,88,51,95.4,3512,28,195,2,0,"FBO",3.3,16686,296,653,3.71,8.57,0,0,0,0,0,"2024-02-11",8338,4.9,"Hury"],
+[5679143632,"Мрамор белый рваный, 10-20мм, 20кг, Hury","Отсыпка","20 кг","Мрамор","",1611,-86,2,806,806,100,0,0,101,0,303,"FBO+FBS",16,11260,2329,1639,0.42,3.96,0,0,0,4,49.9,"2026-09-02",0,4.8,"Hury"],
+[4132082676,"Грунт для ароидных растений: замиокулькаса, спатифиллума, антуриума, монстеры и др. 3Л, HURY","Грунт","3 л","Ароидные","",1509,77,10,151,126,80,4503,28,205,1,0,"FBO",2.6,9682,660,574,1.06,6.96,0,0,0,0,0,"2026-04-29",320,4.9,"Hury"],
+[3073513165,"Грунт для Сансевиерии. 6Л, HURY","Грунт","6 л","Сансевиерия","",1077,354,4,269,258,100,14000,28,538,2,0,"FBO",4.9,5082,175,72,1.14,6.94,0,0,0,0,0,"2025-11-06",1596,4.9,"Hury"],
+[2776826779,"Грунт для орхидей. 6Л, HURY","Грунт","6 л","Орхидеи","",880,null,4,220,87,100,23769,28,880,4,0,"FBO",5.2,5222,44,56,0,7.14,0,0,0,0,0,"2025-08-29",3238,4.8,"Hury"],
+[1550494697,"Керамзит для растений и цветов HURY, 5-10 мм, 6Л, дренаж","Дренаж","6 л","Керамзит","",789,null,3,263,217,100,0,null,0,0,0,"FBO",7.3,4491,5,48,0,8.33,0,0,0,0,0,"2024-04-18",5046,4.9,"Hury"],
+[1853525851,"Грунт для ароидных растений: замиокулькаса, спатифиллума, антуриума, монстеры и др. 6Л, HURY","Грунт","6 л","Ароидные","",559,7,2,280,276,100,15094,28,559,2,0,"FBO",7.5,6708,119,88,0,9.09,0,0,0,0,0,"2025-02-01",4505,4.9,"Hury"],
+[1791409895,"Грунт для пальм и фикусов, драцен, самшита, лавра, маслин, эвкалипта, юкк. 6Л, HURY","Грунт","6 л","Пальмы","",547,null,2,274,262,100,0,null,0,0,0,"FBO",4.9,4216,220,59,0,10.16,0,0,0,0,0,"2024-12-19",2187,4.9,"Hury"],
+[6280509938,"Минеральный грунт для кактусов и суккулентов, денежного дерева, алоэ и калатеи, каланхоэ и литопсов. 3Л, HURY Уцененный товар","Грунт","3 л","Кактусы","",530,null,2,265,265,50,0,null,0,0,0,"FBO",3.9,362,57,181,0,3.86,0,0,0,0,0,"2026-11-08",0,0,"Hury"],
+[6264081932,"Диатомит обожженный для растений и цветов HURY, 2-5мм, 3л Уцененный товар","Дренаж","3 л","Диатомит","",490,null,2,245,233,50,0,null,0,0,0,"FBO",4.2,175,27,79,0,8.86,0,0,0,0,0,"2026-11-06",0,0,"Hury"],
+[6511820144,"Диатомит обожженный для растений и цветов HURY, 2-5мм, 3л Уцененный товар","Дренаж","3 л","Диатомит","",478,null,2,239,220,50,0,null,0,0,0,"FBO",4.2,104,14,60,0,5,0,0,0,0,0,"2026-11-29",0,0,"Hury"],
+[3745902745,"Грунт для Спатифиллума. 3Л, HURY","Грунт","3 л","Спатифиллум","",476,92,2,238,236,100,0,28,17,0,1,"FBO",2.6,5259,9,48,0,4.16,0,0,0,0,0,"2026-03-25",1875,4.9,"Hury"],
+[3745929259,"Грунт для Антуриума. 3Л, HURY","Грунт","3 л","Антуриум","",413,-98,2,207,205,100,5528,28,205,1,1,"FBO",2.6,3922,15,71,0,7.04,2.2,49.4,1,0,0,"2026-03-25",971,4.9,"Hury"],
+[1653081354,"Торф кислый для растений и цветов, HURY, 6Л, удобрение","Торф","6 л","Торф","",359,null,2,180,180,100,4668,28,180,1,0,"FBO",4.9,3226,1455,223,0.06,4.03,0,0,0,0,0,"2024-08-08",983,4.9,"Hury"],
+[3048626443,"Вермикулит для растений и цветов, дренаж, HURY, 3л","Дренаж","3 л","Вермикулит","",350,-84,2,175,170,50,29310,28,1086,6,0,"FBO",3.8,9706,4,100,0,2,0,0,0,0,0,"2025-10-31",5141,4.9,"Hury"],
+[3073503281,"Грунт для Монстеры. 6Л, HURY","Грунт","6 л","Монстера","",286,null,1,286,286,100,0,null,0,0,0,"FBO",4.9,3070,56,55,1.78,5.45,0,0,0,0,0,"2025-11-06",1101,4.9,"Hury"],
+[1782751126,"Грунт для Томатов и Перцев. БиоДобавка. 6л, HURY","Грунт","6 л","Томаты","",282,2,1,282,282,100,3661,28,141,1,0,"FBO",5.4,2464,36,66,0,7.57,0,0,0,0,0,"2024-12-10",1158,4.9,"Hury"],
+[2223519379,"Минеральный грунт для кактусов и суккулентов, денежного дерева, алоэ и калатеи, каланхоэ и литопсов. 6Л, HURY","Грунт","6 л","Кактусы","",280,-88,1,280,280,100,7565,28,280,1,0,"FBO",4.9,4727,5,70,0,4.28,0,0,0,0,0,"2025-06-02",2698,4.8,"Hury"],
+[2935294734,"Грунт для Замиокулькаса. 6Л, HURY","Грунт","6 л","Замиокулькас","",271,-9,1,271,271,100,7304,28,271,1,0,"FBO",7.9,11584,10,82,0,3.65,0,0,0,0,0,"2025-10-05",5387,4.9,"Hury"],
+[6424232541,"Диатомит обожженный для растений и цветов HURY, 2-5мм, 3л Уцененный товар","Дренаж","3 л","Диатомит","",264,null,1,264,264,0,0,null,0,0,0,"FBO",4.2,162,10,120,0,0.83,0,0,0,0,0,"2026-11-20",0,0,"Hury"],
+[3664477885,"Цеолит вулканический для растений и цветов HURY, 3-5мм, 6л","Удобрение","6 л","Цеолит","",225,-62,1,225,225,0,0,28,0,0,1,"FBO",5.6,2365,104,33,0.96,12.12,0,0,0,0,0,"2026-03-16",378,4.9,"Hury"],
+[3850293840,"Грунт для Замиокулькаса. 3Л, HURY","Грунт","3 л","Замиокулькас","",182,-73,1,182,182,100,11340,28,420,2,0,"FBO",5.9,3955,20,51,5,3.92,0,0,0,0,0,"2026-04-05",1073,4.9,"Hury"]
+];
+/* Категория.xlsx · 06.11–03.12.2026 */
+const CATS=[
+ {k:"Грунт",full:"Грунт",rev:6044399,dyn:0,qty:24566,price:246,pdyn:-1,sellers:1,brands:1,buyout:94.8,top5:19.1,c:"#E0703A"},
+ {k:"Дренаж",full:"Дренаж",rev:4067149,dyn:-4,qty:17659,price:230,pdyn:-2,sellers:1,brands:1,buyout:94.1,top5:39.8,c:"#FFB020"},
+ {k:"Перлит",full:"Перлит",rev:923652,dyn:17,qty:3705,price:249,pdyn:-6,sellers:1,brands:1,buyout:92.5,top5:51.9,c:"#E8D5B7"},
+ {k:"Удобрение",full:"Удобрение",rev:418608,dyn:-37,qty:1719,price:244,pdyn:3,sellers:1,brands:1,buyout:95.8,top5:30.6,c:"#A8E05F"},
+ {k:"Торф",full:"Торф",rev:392807,dyn:-26,qty:1610,price:244,pdyn:-2,sellers:1,brands:1,buyout:95.6,top5:25.6,c:"#F0509E"},
+ {k:"Отсыпка",full:"Декоративная отсыпка для сада",rev:189867,dyn:-35,qty:207,price:917,pdyn:-17,sellers:1,brands:1,buyout:94.7,top5:39.9,c:"#6AA6FF"}
+];
+const CATC={};CATS.forEach(c=>CATC[c.k]=c.c);
+const TAGN={top:"Топ-50%",lead:"Лидер",super:"Super"};
+const SIZES=["1 л","2 л","3 л","5 л","6 л","24 л","500 мл","1 кг","20 кг","н/д"];
+
+/* ================= УТИЛИТЫ ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const n0=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const n1=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1});
+const n2=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>n0.format(Math.round(v))+" ₽";
+const short=v=>{const a=Math.abs(v);if(a>=1e6)return n2.format(v/1e6)+" млн";if(a>=1e3)return n0.format(v/1e3)+" тыс";return n0.format(v)};
+const pct=(v,d=1)=>(d===1?n1:n2).format(v)+"%";
+const sign=v=>(v>0?"+":"")+n1.format(v)+"%";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function toast(msg,act,fn){const t=$("#toast");t.innerHTML="<span>"+esc(msg)+"</span>";if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{fn&&fn();t.classList.remove("on")};t.appendChild(b)}t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),act?6000:2600)}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}toast(msg||"Скопировано")}
+function dl(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>{const s=String(c==null?"":c);return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(";")).join("\r\n");
+ const b=new Blob([csv],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);toast("Файл "+name+" выгружен")}
+const num=v=>String(v).replace(".",",");
+
+/* ================= СОСТОЯНИЕ ================= */
+const DEF_ECON={cost:25,comm:17,logBase:43,logL:7,ret:35,acq:1.5,tax:6,store:12,pm:1,drrm:1,realBuy:true,buy:95,retOn:true,sku:"avg"};
+const S={period:28,scen:"cal",k:.6,corridor:7,target:92,
+ q:"",cat:"all",size:"all",scheme:"all",flag:"all",sort:{k:"rev",d:-1},view:"director",
+ econ:{...DEF_ECON},hm:"грунт",sm:"rev",drawer:null,open:new Set(["oos"]),views:[]};
+try{const v=JSON.parse(localStorage.getItem("hury_views")||"[]");if(Array.isArray(v))S.views=v}catch(e){}
+
+/* ================= РАСЧЁТ СТРОК ================= */
+function build(period){
+  const per=period, demo=period!==28;
+  let rows=RAW.map(r=>{
+    const o={id:r[0],name:r[1],cat:r[2],size:r[3],fam:r[4],tag:r[5],rev:r[6],dyn:r[7],qty:r[8],price:r[9],minPrice:r[10],
+      buyout:r[11],lost:r[12],oos:r[13]==null?0:r[13],oosNull:r[13]==null,dayRub:r[14],dayQty:r[15],stock:r[16],scheme:r[17],
+      vol:r[18],imp:r[19],searchV:r[20],cardV:r[21],cartS:r[22],cartC:r[23],discMed:r[24],promoShare:r[25],promoDays:r[26],
+      advDays:r[27],drr:r[28],created:r[29],reviews:r[30],rating:r[31],brand:r[32]};
+    if(demo){
+      const rnd=mulberry32(o.id+per*7919);
+      const f=(per===7?.25:3.2)*(.72+rnd()*.56);
+      o.qty=Math.max(o.qty>0?1:0,Math.round(o.qty*f));
+      o.rev=Math.round(o.qty*o.price);
+      o.imp=Math.round(o.imp*f);o.searchV=Math.round(o.searchV*f);o.cardV=Math.round(o.cardV*f);
+      o.lost=Math.round(o.lost*f);
+      o.oos=clamp(Math.round(o.oos*(per/28)),0,per);
+      o.promoDays=clamp(Math.round(o.promoDays*(per/28)),0,per);
+      o.advDays=clamp(Math.round(o.advDays*(per/28)),0,per);
+      o.dayRub=Math.round(o.rev/per);o.dayQty=Math.round(o.qty/per*10)/10;
+      o.buyout=clamp(o.buyout+(rnd()-.5)*3,40,100);
+      o.drr=Math.max(0,Math.round((o.drr+(rnd()-.5)*2)*10)/10);
+      o.dyn=o.dyn==null?null:Math.round((rnd()-.45)*90);
+    }
+    return o;
+  });
+  const totRev=rows.reduce((s,r)=>s+r.rev,0);
+  rows.forEach(r=>{
+    r.carts=Math.round(r.cardV*r.cartC/100+r.searchV*r.cartS/100);
+    r.convCard=r.imp?r.cardV/r.imp*100:0;
+    r.convOrd=r.imp?r.qty/r.imp*100:0;
+    r.cart2ord=r.carts?r.qty/r.carts*100:0;
+    r.ad=r.rev*r.drr/100;
+    r.net=r.rev*r.buyout/100;
+    r.oosShare=r.oos/per;
+    r.lostUp=r.oos>0?r.dayRub*r.oos:0;
+    r.lostCal=Math.max(r.lost,r.lostUp*S.k);
+    r.cover=r.dayQty>0?r.stock/r.dayQty:(r.stock>0?9999:0);
+    r.prev=r.dyn==null?null:r.rev/(1+r.dyn/100);
+    r.share=totRev?r.rev/totRev*100:0;
+  });
+  const sorted=[...rows].sort((a,b)=>b.rev-a.rev);let cum=0;
+  sorted.forEach(r=>{cum+=r.rev;const p=totRev?cum/totRev*100:0;r.abc=p<=80.5?"A":(p<=95.2?"B":"C");r.cum=p});
+  return rows;
+}
+let ROWS=build(28);
+const byId=id=>ROWS.find(r=>r.id===id);
+function agg(rows){
+  const t={rev:0,qty:0,imp:0,cardV:0,searchV:0,carts:0,lost:0,lostCal:0,lostUp:0,ad:0,stock:0,oosDays:0,n:rows.length,
+    buyW:0,drrW:0,prevCur:0,prevSum:0,prevN:0,zero:0,oosN:0};
+  rows.forEach(r=>{t.rev+=r.rev;t.qty+=r.qty;t.imp+=r.imp;t.cardV+=r.cardV;t.searchV+=r.searchV;t.carts+=r.carts;
+    t.lost+=r.lost;t.lostCal+=r.lostCal;t.lostUp+=r.lostUp;t.ad+=r.ad;t.stock+=r.stock;t.oosDays+=r.oos;
+    t.buyW+=r.rev*r.buyout;t.drrW+=r.rev*r.drr;if(r.stock===0)t.zero++;if(r.oos>0)t.oosN++;
+    if(r.prev!=null){t.prevCur+=r.rev;t.prevSum+=r.prev;t.prevN++}});
+  t.price=t.qty?t.rev/t.qty:0;t.buyout=t.rev?t.buyW/t.rev:0;t.drr=t.rev?t.drrW/t.rev:0;
+  t.convCard=t.imp?t.cardV/t.imp*100:0;t.convOrd=t.imp?t.qty/t.imp*100:0;t.cart2ord=t.carts?t.qty/t.carts*100:0;
+  t.dyn=t.prevSum?(t.prevCur/t.prevSum-1)*100:0;
+  t.lostScen=S.scen==="base"?t.lost:S.scen==="upper"?t.lostUp:t.lostCal;
+  return t;
+}
+function econ(r,e){
+  const b=(e.realBuy?r.buyout:e.buy)/100, P=r.price*e.pm, cost=r.price*e.cost/100,
+   log=e.logBase+e.logL*r.vol, drr=r.drr*e.drrm/100, ret=e.retOn?(1-b)*e.ret:0,
+   pc=(e.comm+e.acq+e.tax)/100;
+  const income=P*b*(1-pc), ad=P*drr, goods=cost*b;
+  const m=income-ad-goods-log-ret-e.store;
+  const den=b*(1-pc)-drr;
+  const be=den>0?(goods+log+ret+e.store)/den:null;
+  return {P,b,cost,log,drr:r.drr*e.drrm,ad,goods,ret,store:e.store,comm:P*b*e.comm/100,acq:P*b*e.acq/100,tax:P*b*e.tax/100,
+    income,m,mp:P*b?m/(P*b)*100:0,be,total:m*r.qty,den};
+}
+
+/* ================= HERO / KPI ================= */
+function renderHero(){
+  const t=agg(ROWS), demo=S.period!==28;
+  $("#heroProv").textContent=demo?"ДЕМО-ПЕРИОД · смоделировано от реального среза 28 дней":"Источник: выгрузка Ozon «Товары» + «Категории»";
+  $("#heroProv").className="tag "+(demo?"demo":"mute");
+  const K=[
+    {l:"Выручка среза",v:short(t.rev)+" ₽",s:(t.prevN?'<b class="'+(t.dyn>=0?"up":"down")+'">'+sign(t.dyn)+"</b> по "+t.prevN+" сопоставимым SKU":"—"),a:"var(--clay)"},
+    {l:"Заказано",v:n0.format(t.qty)+" шт",s:"<b>"+t.n+"</b> артикулов · ср. цена <b>"+n0.format(t.price)+" ₽</b>",a:"var(--amber)"},
+    {l:"Показы",v:short(t.imp),s:"конверсия в заказ <b>"+n2.format(t.convOrd)+"%</b>",a:"var(--info)"},
+    {l:"Выкуп",v:pct(t.buyout),s:"взвешен по выручке",a:"var(--leaf)"},
+    {l:"ДРР",v:pct(t.drr),s:"расход ≈ <b>"+short(t.ad)+" ₽</b> (оценка)",a:"var(--magenta)"},
+    {l:"Без стока на конец",v:t.zero+" SKU",s:"из "+t.n+" · "+t.oosN+" имели дни без стока",a:"var(--danger)"},
+    {l:"Упущено · колонка Ozon",v:short(t.lost)+" ₽",s:"по оценке самой площадки",a:"var(--zeol)"},
+    {l:"Остаток",v:n0.format(t.stock)+" шт",s:"на конец периода, FBO+FBS",a:"var(--cream)"}
+  ];
+  $("#heroKpis").innerHTML=K.map(k=>'<div class="kpi" style="--accent:'+k.a+'"><div class="kpi-l">'+k.l+'</div><div class="kpi-v">'+k.v+'</div><div class="kpi-s">'+k.s+'</div></div>').join("");
+  const L=lossRules();
+  $("#leakV").textContent=short(t.lostScen)+" ₽";
+  $("#leakT").innerHTML="Упущенная выручка от сток-аутов · сценарий «"+({base:"база Ozon",cal:"калибровка",upper:"верхняя граница"}[S.scen])+"». "+t.oosN+" артикулов имели дни без остатка при живом спросе.";
+  $("#leakList").innerHTML=L.slice(0,4).map(r=>'<div class="leak-row" data-jump="'+r.id+'"><span>'+esc(r.name)+'</span><span>'+(r.sum>0?short(r.sum)+" ₽":r.items.length+" SKU")+'</span></div>').join("");
+  $$("#leakList .leak-row").forEach(el=>el.onclick=()=>{S.open.add(el.dataset.jump);renderLoss();document.getElementById("poteri").scrollIntoView({behavior:"smooth"});setTimeout(()=>{const n=$('#loss-'+el.dataset.jump);n&&n.classList.add("open")},350)});
+}
+
+/* ================= ВОРОНКА ================= */
+function renderFunnel(){
+  const t=agg(ROWS);
+  const st=[{n:"Показы",v:t.imp,c:null},{n:"Просмотры карточки",v:t.cardV,c:t.convCard},
+    {n:"В корзину · расчёт",v:t.carts,c:t.cardV?t.carts/t.cardV*100:0},{n:"Заказы",v:t.qty,c:t.cart2ord}];
+  let h="";
+  st.forEach((s,i)=>{
+    const w=i===0?100:clamp(s.c*2.2,6,100);
+    h+='<div class="fstage" style="--w:'+w+'%"><div class="fs-n">'+s.n+'</div><div class="fs-v">'+n0.format(Math.round(s.v))+'</div>'+
+       '<div class="fs-c">'+(s.c==null?"старт воронки":pct(s.c)+" от предыдущего")+'</div></div>';
+    if(i<st.length-1){const drop=st[i].v-st[i+1].v;h+='<div class="fdrop">не дошло <b>'+n0.format(Math.round(drop))+'</b> '+["показов","просмотров","корзин"][i]+'</div>'}
+  });
+  $("#funnel").innerHTML=h;
+  $("#funnelNote").innerHTML="Шаг «в корзину» восстановлен из конверсий выгрузки: просмотры карточки × «в корзину из карточки» + просмотры в поиске × «в корзину из поиска». Это расчёт, а не отдельная колонка Ozon. Итог по срезу: показ→карточка <b style='color:var(--cream)'>"+pct(t.convCard)+"</b>, корзина→заказ <b style='color:var(--cream)'>"+pct(t.cart2ord)+"</b>.";
+  const worst=[...ROWS].filter(r=>r.imp>50000).sort((a,b)=>a.convOrd-b.convOrd)[0];
+  const best=[...ROWS].filter(r=>r.rev>100000).sort((a,b)=>b.convOrd-a.convOrd)[0];
+  const M=[
+    {i:"🟠",t:"Трафик есть, полки нет",d:t.oosN+" артикулов из "+t.n+" теряли дни продаж из-за отсутствия стока. Это не проблема цены и не проблема рекламы — товар физически нечего продавать."},
+    {i:"🟢",t:"Эталон воронки",d:best?esc(best.name.slice(0,58))+"… — конверсия "+n2.format(best.convOrd)+"% при ДРР "+pct(best.drr)+".Such связки надо масштабировать, а не резать.":""},
+    {i:"🔴",t:"Слабое звено",d:worst?"Самая низкая конверсия среди крупных по трафику — "+esc(worst.name.slice(0,52))+"…: "+n2.format(worst.convOrd)+"% при "+n0.format(worst.imp)+" показах. Карточка собирает трафик и не превращает его в заказ.":""},
+    {i:"🔵",t:"Выкуп не проблема",d:"Средневзвешенный выкуп "+pct(t.buyout)+" — возвраты почти не съедают выручку. Исключения точечные: перлит 24 л (74,3%) и керамзит 24 л (81,8%)."}
+  ];
+  $("#meaning").innerHTML=M.filter(x=>x.d).map(x=>'<div style="display:grid;grid-template-columns:22px 1fr;gap:10px"><div>'+x.i+'</div><div><b style="font-size:13.5px">'+x.t+'</b><div style="font-size:12.5px;color:var(--dim);margin-top:3px">'+x.d+'</div></div></div>').join("");
+  const A={A:[],B:[],C:[]};ROWS.forEach(r=>A[r.abc].push(r));
+  $("#abcBox").innerHTML=["A","B","C"].map(g=>{const s=A[g].reduce((a,r)=>a+r.rev,0),t2=agg(ROWS).rev;
+    const col=g==="A"?"var(--leaf)":g==="B"?"var(--amber)":"var(--mute)";
+    return '<div class="catrow" style="grid-template-columns:64px 1fr 92px 66px"><div class="catn"><i style="background:'+col+'"></i>'+g+'</div>'+
+    '<div class="catbar"><i style="width:'+(s/t2*100)+'%;background:'+col+'"></i><span>'+A[g].length+' SKU</span></div>'+
+    '<div class="catv">'+short(s)+' ₽</div><div class="catv catd" style="color:'+col+'">'+pct(s/t2*100)+'</div></div>'}).join("")+
+    '<div class="note">Группа A — '+A.A.length+' артикулов дают 80% выручки. Группа C — '+A.C.length+' артикулов на '+pct(A.C.reduce((a,r)=>a+r.rev,0)/agg(ROWS).rev*100)+' выручки: склад, карточки и внимание персонала они забирают непропорционально.</div>';
+}
+
+/* ================= ПРАВИЛА ПОТЕРЬ ================= */
+function lossRules(){
+  const t=agg(ROWS), e=S.econ, R=[];
+  const push=(id,ico,name,sub,act,type,items,sum)=>R.push({id,ico,name,sub,act,type,items,sum});
+  const oos=ROWS.filter(r=>r.oos>0&&r.dayRub>0);
+  const oosSum=oos.reduce((s,r)=>s+(S.scen==="base"?r.lost:S.scen==="upper"?r.lostUp:r.lostCal),0);
+  push("oos","📉","Товар закончился при живом спросе",oos.length+" SKU · дни без остатка при непустой истории продаж",
+    "Поставка в первую очередь по строкам ниже. Пока товара нет, реклама и цена не работают — карточка отдаёт трафик конкурентам.","revenue",
+    oos.sort((a,b)=>(S.scen==="base"?b.lost:S.scen==="upper"?b.lostUp:b.lostCal)-(S.scen==="base"?a.lost:S.scen==="upper"?a.lostUp:a.lostCal))
+      .map(r=>({id:r.id,n:r.name,m:r.oos+" дн · остаток "+r.stock,v:S.scen==="base"?r.lost:S.scen==="upper"?r.lostUp:r.lostCal})),oosSum);
+  const adw=ROWS.filter(r=>r.advDays>0&&r.oos>=7);
+  push("adw","🔥","Реклама шла на пустую полку",adw.length+" SKU · продвижение при "+7+"+ днях без стока",
+    "Стоп кампаний по артикулам с нулевым остатком. Автостоп по стоку — правило, а не ручное решение каждый раз.","spend",
+    adw.sort((a,b)=>b.ad*b.oosShare-a.ad*a.oosShare).map(r=>({id:r.id,n:r.name,m:r.advDays+" дн рекламы · "+r.oos+" дн без стока",v:r.ad*r.oosShare})),
+    adw.reduce((s,r)=>s+r.ad*r.oosShare,0));
+  const dov=ROWS.filter(r=>r.drr>S.corridor&&r.rev>0);
+  push("drr","💸","ДРР выше коридора "+S.corridor+"%",dov.length+" SKU · перерасход относительно порога",
+    "Снизить ставки или отключить неэффективные кампании. Для дешёвых объёмных позиций коридор должен быть жёстче: логистика уже съедает маржу.","spend",
+    dov.sort((a,b)=>(b.drr-S.corridor)*b.rev-(a.drr-S.corridor)*a.rev).map(r=>({id:r.id,n:r.name,m:"ДРР "+pct(r.drr)+" · расход "+short(r.ad)+" ₽",v:(r.drr-S.corridor)/100*r.rev})),
+    dov.reduce((s,r)=>s+(r.drr-S.corridor)/100*r.rev,0));
+  const bl=ROWS.filter(r=>r.buyout<S.target&&r.qty>=5);
+  push("buy","↩️","Выкуп ниже цели "+S.target+"%",bl.length+" SKU · отмены и возвраты сверх нормы",
+    "Крупные форматы (24 л, 20 кг) чаще не выкупают: проверить упаковку, габариты в карточке и ожидания по фото. Каждая невыкупленная единица — двойная логистика.","net",
+    bl.sort((a,b)=>(S.target-b.buyout)*b.rev-(S.target-a.buyout)*a.rev).map(r=>({id:r.id,n:r.name,m:"выкуп "+pct(r.buyout)+" · "+r.qty+" шт",v:(S.target-r.buyout)/100*r.rev})),
+    bl.reduce((s,r)=>s+(S.target-r.buyout)/100*r.rev,0));
+  const ov=ROWS.filter(r=>r.stock>0&&r.cover>120);
+  push("ovr","🧊","Затоварка: остаток не распродать и за 4 месяца",ov.length+" SKU · покрытие больше 120 дней",
+    "Распродажа, объединение карточек или вывоз. Оценка в рублях — по демо-себестоимости "+S.econ.cost+"% от цены, меняется ползунком в блоке «Экономика».","capital",
+    ov.sort((a,b)=>b.stock*b.price-a.stock*a.price).map(r=>({id:r.id,n:r.name,m:r.stock+" шт · покрытие "+(r.cover>9000?"∞":n0.format(r.cover)+" дн"),v:r.stock*r.price*e.cost/100})),
+    ov.reduce((s,r)=>s+r.stock*r.price*e.cost/100,0));
+  const tail=ROWS.filter(r=>r.qty<=4&&r.oos>=20);
+  push("tail","🪦","Мёртвый хвост: 20+ дней без стока и единичные заказы",tail.length+" SKU · кандидаты на вывод или объединение",
+    "Решение по каждому: либо поставить и поддержать сток, либо закрыть и не тратить на карточку. Держать «на всякий случай» — это плата складом и вниманием.","decision",
+    tail.sort((a,b)=>b.rev-a.rev).map(r=>({id:r.id,n:r.name,m:r.qty+" шт · "+r.oos+" дн без стока",v:0})),0);
+  return R.sort((a,b)=>b.sum-a.sum);
+}
+function renderScen(){
+  const t=agg(ROWS);
+  const D=[{k:"base",l:"База · колонка Ozon",v:t.lost,t:"то, что площадка сама засчитала как упущенные продажи"},
+    {k:"cal",l:"Калибровка · k="+n2.format(S.k),v:t.lostCal,t:"среднесуточные продажи до стока × дни без остатка × k, не меньше базы"},
+    {k:"upper",l:"Верхняя граница",v:t.lostUp,t:"весь спрос вернулся бы на полку — сценарий потолка, не прогноз"}];
+  $("#scen").innerHTML=D.map(d=>'<div class="sc'+(S.scen===d.k?" on":"")+'" data-sc="'+d.k+'"><div class="sc-l">'+d.l+'</div><div class="sc-v">'+short(d.v)+' ₽</div><div class="sc-t">'+d.t+'</div></div>').join("");
+  $$("#scen .sc").forEach(el=>el.onclick=()=>{S.scen=el.dataset.sc;renderScen();renderLoss();renderHero()});
+}
+function renderLoss(){
+  const R=lossRules();
+  $("#lossList").innerHTML=R.map(r=>{
+    const open=S.open.has(r.id);
+    const col={revenue:"var(--danger)",spend:"var(--amber)",net:"var(--magenta)",capital:"var(--info)",decision:"var(--mute)"}[r.type];
+    const tn={revenue:"упущенная выручка",spend:"прямые расходы",net:"недовыкуп",capital:"замороженный сток",decision:"решение"}[r.type];
+    return '<div class="lrow'+(open?" open":"")+'" id="loss-'+r.id+'"><div class="lhead" data-l="'+r.id+'">'+
+      '<div class="lico" style="color:'+col+'">'+r.ico+'</div>'+
+      '<div><div class="lname">'+esc(r.name)+'</div><div class="lsub">'+esc(r.sub)+' · <span style="color:'+col+'">'+tn+'</span></div></div>'+
+      '<div class="lsum" style="color:'+col+'">'+(r.sum>0?money(r.sum):r.items.length+" SKU")+'</div><div class="lcaret">▶</div></div>'+
+      '<div class="lbody"><div class="lact"><b style="color:var(--zeol)">Действие.</b> '+esc(r.act)+'</div><div class="litems">'+
+      r.items.map(i=>'<div class="li" data-sku="'+i.id+'"><span class="li-n">'+esc(i.n)+'</span><span class="li-m">'+esc(i.m)+'</span><span class="li-v">'+(i.v>0?money(i.v):"—")+'</span></div>').join("")+
+      '</div></div></div>'}).join("");
+  $$("#lossList .lhead").forEach(el=>el.onclick=()=>{const id=el.dataset.l;S.open.has(id)?S.open.delete(id):S.open.add(id);renderLoss()});
+  $$("#lossList .li").forEach(el=>el.onclick=()=>openDrawer(+el.dataset.sku));
+  const B={revenue:0,spend:0,net:0,capital:0};R.forEach(r=>{if(B[r.type]!=null)B[r.type]+=r.sum});
+  $("#buckets").innerHTML=[["Упущенная выручка",B.revenue,"var(--danger)"],["Прямые расходы",B.spend,"var(--amber)"],["Недовыкуп",B.net,"var(--magenta)"],["Замороженный сток",B.capital,"var(--info)"]]
+    .map(b=>'<div class="bk"><div class="bk-l">'+b[0]+'</div><div class="bk-v" style="color:'+b[2]+'">'+money(b[1])+'</div></div>').join("");
+  const avg=agg(ROWS).convOrd;
+  const grow=ROWS.filter(r=>r.advDays===0&&r.convOrd>=avg&&r.buyout>=93&&r.rev>1000).sort((a,b)=>b.rev-a.rev);
+  $("#growthList").innerHTML=grow.length?grow.map(r=>'<div class="li" data-sku="'+r.id+'"><span class="li-n">'+esc(r.name)+'</span><span class="li-m">конв. '+n2.format(r.convOrd)+'% · выкуп '+pct(r.buyout)+' · 0 дн рекламы</span><span class="li-v">'+money(r.rev)+'</span></div>').join(""):'<div style="font-size:13px;color:var(--mute)">В этом срезе таких артикулов нет.</div>';
+  $$("#growthList .li").forEach(el=>el.onclick=()=>openDrawer(+el.dataset.sku));
+}
+
+/* ================= ТАБЛИЦА SKU ================= */
+const COLS={
+ director:[["name","Товар","l"],["rev","Выручка"],["qty","Шт"],["buyout","Выкуп %"],["drr","ДРР %"],["oos","Без стока"],["stock","Остаток"],["vd","Вердикт","l"]],
+ analyst:[["name","Товар","l"],["abc","ABC"],["rev","Выручка"],["dyn","Δ %"],["qty","Шт"],["price","Ср. цена"],["imp","Показы"],["cardV","Карточка"],["convOrd","Конв. %"],["cart2ord","Корз→зак %"],["buyout","Выкуп %"],["drr","ДРР %"],["oos","Без стока"],["stock","Остаток"],["cover","Покрытие"],["vd","Вердикт","l"]]
+};
+function verdicts(r){
+  const v=[],avg=agg(ROWS).convOrd;
+  if(r.stock===0)v.push(["d","нет стока"]);
+  if(r.oos>=7)v.push(["d","сток-аут "+r.oos+"д"]);
+  if(r.drr>S.corridor)v.push(["a","ДРР "+n1.format(r.drr)+"%"]);
+  if(r.buyout<S.target&&r.qty>=5)v.push(["a","выкуп "+n1.format(r.buyout)+"%"]);
+  if(r.stock>0&&r.cover>120)v.push(["m","затоварка"]);
+  if(r.advDays===0&&r.rev>1000)v.push(["i","без рекламы"]);
+  if(r.qty<=4)v.push(["n","хвост"]);
+  if(r.convOrd>=avg*1.5&&r.buyout>=93&&r.drr<=S.corridor&&r.rev>50000)v.push(["g","звезда"]);
+  if(r.brand!=="Hury")v.push(["i","чужой бренд"]);
+  if(r.id===3664477885)v.push(["i","не та категория"]);
+  return v;
+}
+function filtered(){
+  let r=ROWS.filter(x=>{
+    if(S.cat!=="all"&&x.cat!==S.cat)return false;
+    if(S.size!=="all"&&x.size!==S.size)return false;
+    if(S.scheme!=="all"&&x.scheme!==S.scheme)return false;
+    if(S.q){const q=S.q.toLowerCase();if(!(x.name.toLowerCase().includes(q)||String(x.id).includes(q)||x.fam.toLowerCase().includes(q)))return false}
+    switch(S.flag){
+      case "oos":return x.oos>=7;
+      case "zero":return x.stock===0;
+      case "drr":return x.drr>S.corridor;
+      case "nopromo":return x.advDays===0&&x.rev>1000;
+      case "tail":return x.qty<=4;
+      case "A":return x.abc==="A";
+      case "buy":return x.buyout<S.target&&x.qty>=5;
+      default:return true}
+  });
+  const k=S.sort.k,d=S.sort.d;
+  r.sort((a,b)=>{const av=k==="name"?a.name:(a[k]==null?-1:a[k]),bv=k==="name"?b.name:(b[k]==null?-1:b[k]);
+    return typeof av==="string"?av.localeCompare(bv)*d:(av-bv)*d});
+  return r;
+}
+function renderTable(){
+  const cols=COLS[S.view],rows=filtered(),t=agg(ROWS),sub=agg(rows);
+  $("#tbl thead").innerHTML="<tr>"+cols.map(c=>'<th class="'+(c[2]||"")+(c[0]==="name"?" nm":"")+(S.sort.k===c[0]?" sorted":"")+'" data-s="'+c[0]+'">'+c[1]+' <span class="ar">'+(S.sort.k===c[0]?(S.sort.d<0?"▼":"▲"):"◆")+'</span></th>').join("")+"</tr>";
+  $("#tbl tbody").innerHTML=rows.map(r=>{
+    const v=verdicts(r);
+    return "<tr data-id='"+r.id+"'"+(S.drawer===r.id?" class='sel'":"")+">"+cols.map(c=>{
+      const k=c[0];
+      if(k==="name")return "<td class='l nm'><span class='nm-t' title='"+esc(r.name)+"'>"+esc(r.name)+"</span><span class='nm-m'><span class='chip c'>"+r.cat+"</span><span class='chip'>"+r.size+"</span><span class='chip'>"+r.scheme+"</span>"+(r.tag?"<span class='chip' style='color:var(--amber)'>"+TAGN[r.tag]+"</span>":"")+"</span></td>";
+      if(k==="vd")return "<td class='l'><span class='vd'>"+(v.slice(0,3).map(x=>"<span class='v "+x[0]+"'>"+x[1]+"</span>").join("")||"<span class='v g'>норма</span>")+(v.length>3?"<span class='v n'>+"+(v.length-3)+"</span>":"")+"</span></td>";
+      if(k==="abc")return "<td><span class='v "+(r.abc==="A"?"g":r.abc==="B"?"a":"n")+"'>"+r.abc+"</span></td>";
+      if(k==="rev")return "<td style='color:var(--cream);font-weight:700'>"+n0.format(r.rev)+"</td>";
+      if(k==="dyn")return r.dyn==null?"<td style='color:var(--mute)'>new</td>":"<td class='"+(r.dyn>=0?"up":"down")+"'>"+(Math.abs(r.dyn)>999?(r.dyn>0?"×"+n0.format(1+r.dyn/100):n1.format(r.dyn)+"%"):sign(r.dyn))+"</td>";
+      if(k==="buyout")return "<td class='"+(r.buyout<S.target?"down":"")+"'>"+n1.format(r.buyout)+"</td>";
+      if(k==="drr")return "<td class='"+(r.drr>S.corridor?"down":"")+"'>"+n1.format(r.drr)+"</td>";
+      if(k==="oos")return "<td class='"+(r.oos>=7?"down":"neu")+"'>"+(r.oosNull?"—":r.oos)+"</td>";
+      if(k==="cover")return "<td>"+(r.cover>9000?"∞":r.stock===0?"0":n0.format(r.cover))+"</td>";
+      if(k==="convOrd"||k==="cart2ord")return "<td>"+n2.format(r[k])+"</td>";
+      if(k==="stock")return "<td class='"+(r.stock===0?"down":"")+"'>"+n0.format(r.stock)+"</td>";
+      return "<td>"+n0.format(r[k])+"</td>";
+    }).join("")+"</tr>"}).join("")||"<tr><td colspan='"+cols.length+"' class='l' style='padding:26px;color:var(--mute)'>Ничего не найдено — ослабьте фильтры.</td></tr>";
+  $("#tblMeta").innerHTML="Показано <b>"+rows.length+"</b> из "+ROWS.length+" · выручка <b>"+money(sub.rev)+"</b> ("+pct(t.rev?sub.rev/t.rev*100:0)+" среза) · заказы <b>"+n0.format(sub.qty)+" шт</b> · режим «"+(S.view==="director"?"Директор":"Аналитик")+"»";
+  $$("#tbl thead th").forEach(th=>th.onclick=()=>{const k=th.dataset.s;if(k==="vd")return;S.sort.d=S.sort.k===k?-S.sort.d:-1;S.sort.k=k;renderTable()});
+  $$("#tbl tbody tr[data-id]").forEach(tr=>tr.onclick=()=>openDrawer(+tr.dataset.id));
+}
+function renderFilters(){
+  const cats=[...new Set(RAW.map(r=>r[2]))];
+  $("#fCat").innerHTML="<option value='all'>все</option>"+cats.map(c=>"<option value='"+c+"'>"+c+"</option>").join("");
+  $("#fSize").innerHTML="<option value='all'>все</option>"+SIZES.filter(s=>RAW.some(r=>r[3]===s)).map(s=>"<option value='"+s+"'>"+s+"</option>").join("");
+  const F=[["all","Все"],["oos","Сток-ауты"],["zero","Нет остатка"],["drr","Дорогой ДРР"],["buy","Низкий выкуп"],["nopromo","Без рекламы"],["tail","Хвост"],["A","Группа A"]];
+  $("#flags").innerHTML=F.map(f=>'<button class="pill'+(S.flag===f[0]?" on":"")+'" data-f="'+f[0]+'">'+f[1]+'</button>').join("");
+  $$("#flags .pill").forEach(b=>b.onclick=()=>{S.flag=b.dataset.f;renderFilters();renderTable()});
+  $("#views").innerHTML=S.views.map((v,i)=>'<span class="pill'+(S.views._active===i?" on":"")+'" data-v="'+i+'">'+esc(v.n)+' <span class="x" data-del="'+i+'">×</span></span>').join("");
+  $$("#views .pill").forEach(p=>{
+    p.onclick=ev=>{if(ev.target.dataset.del!=null){ev.stopPropagation();const i=+ev.target.dataset.del,rm=S.views.splice(i,1)[0];persist();renderFilters();
+        toast("Вид «"+rm.n+"» удалён","Вернуть",()=>{S.views.splice(i,0,rm);persist();renderFilters()});return}
+      const v=S.views[+p.dataset.v];Object.assign(S,{q:v.q,cat:v.cat,size:v.size,scheme:v.scheme,flag:v.flag,view:v.view});
+      $("#q").value=S.q;$("#fCat").value=S.cat;$("#fSize").value=S.size;$("#fScheme").value=S.scheme;
+      S.views._active=+p.dataset.v;setVM();renderFilters();renderTable();toast("Вид «"+v.n+"» применён")}});
+}
+function persist(){try{localStorage.setItem("hury_views",JSON.stringify(S.views))}catch(e){}}
+function setVM(){$("#vmDir").classList.toggle("on",S.view==="director");$("#vmAna").classList.toggle("on",S.view==="analyst")}
+
+/* ================= МАТРИЦА: SCATTER ================= */
+function renderScatter(){
+  const W=900,H=470,L=62,Rr=26,T=22,B=52;
+  const data=ROWS.filter(r=>r.imp>1000&&r.rev>1000);
+  const ex=ROWS.length-data.length;
+  const maxX=14,maxY=1.3;
+  const x=v=>L+clamp(v,0,maxX)/maxX*(W-L-Rr), y=v=>H-B-clamp(v,0,maxY)/maxY*(H-T-B);
+  const avg=agg(ROWS).convOrd;
+  let s='<defs><radialGradient id="bgq" cx="50%" cy="50%"><stop offset="0%" stop-color="#A8E05F" stop-opacity=".08"/><stop offset="100%" stop-color="#A8E05F" stop-opacity="0"/></radialGradient></defs>';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+(x(S.corridor)-L)+'" height="'+(y(avg)-T)+'" fill="url(#bgq)"/>';
+  for(let i=0;i<=7;i++){const gx=L+i*(W-L-Rr)/7;s+='<line x1="'+gx+'" y1="'+T+'" x2="'+gx+'" y2="'+(H-B)+'" stroke="#2C2118" stroke-width="1"/>';
+    s+='<text x="'+gx+'" y="'+(H-B+18)+'" fill="#8E7F6C" font-size="11" text-anchor="middle" font-family="monospace">'+n0.format(i*2)+'%</text>'}
+  for(let i=0;i<=5;i++){const gy=T+i*(H-T-B)/5;s+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-Rr)+'" y2="'+gy+'" stroke="#2C2118" stroke-width="1"/>';
+    s+='<text x="'+(L-9)+'" y="'+(gy+4)+'" fill="#8E7F6C" font-size="11" text-anchor="end" font-family="monospace">'+n2.format(maxY-i*maxY/5)+'%</text>'}
+  s+='<line x1="'+x(S.corridor)+'" y1="'+T+'" x2="'+x(S.corridor)+'" y2="'+(H-B)+'" stroke="#FFB020" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s+='<line x1="'+L+'" y1="'+y(avg)+'" x2="'+(W-Rr)+'" y2="'+y(avg)+'" stroke="#35C6A8" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s+='<text x="'+(x(S.corridor)+6)+'" y="'+(T+14)+'" fill="#FFB020" font-size="11" font-family="monospace">коридор ДРР '+S.corridor+'%</text>';
+  s+='<text x="'+(W-Rr-4)+'" y="'+(y(avg)-7)+'" fill="#35C6A8" font-size="11" text-anchor="end" font-family="monospace">средняя конверсия '+n2.format(avg)+'%</text>';
+  s+='<text x="'+(L+8)+'" y="'+(T+16)+'" fill="#A8E05F" font-size="11.5" font-weight="700">дёшево и конвертит — масштабировать</text>';
+  s+='<text x="'+(W-Rr-8)+'" y="'+(T+16)+'" fill="#FF5A47" font-size="11.5" text-anchor="end" font-weight="700">дорого и не конвертит — резать</text>';
+  s+='<text x="'+(W/2)+'" y="'+(H-8)+'" fill="#C4B49E" font-size="12" text-anchor="middle">ДРР, % от выручки</text>';
+  s+='<text x="16" y="'+(H/2)+'" fill="#C4B49E" font-size="12" text-anchor="middle" transform="rotate(-90 16 '+(H/2)+')">Конверсия показ → заказ, %</text>';
+  data.sort((a,b)=>b.rev-a.rev).forEach(r=>{
+    const cx=x(r.drr),cy=y(r.convOrd),rad=clamp(Math.sqrt(r.rev)/95,4,26),c=CATC[r.cat];
+    const clampedX=r.drr>maxX,clampedY=r.convOrd>maxY;
+    s+='<circle class="bub" data-id="'+r.id+'" cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+c+'" fill-opacity=".26" stroke="'+c+'" stroke-width="1.6" style="cursor:pointer"/>';
+    if(clampedX||clampedY)s+='<text x="'+cx+'" y="'+(cy+4)+'" fill="'+c+'" font-size="11" text-anchor="middle" pointer-events="none">›</text>';
+    if(r.rev>400000)s+='<text x="'+cx+'" y="'+(cy-rad-5)+'" fill="#C4B49E" font-size="10" text-anchor="middle" pointer-events="none">'+esc(r.fam+" "+r.size)+'</text>';
+  });
+  $("#scatter").innerHTML=s;
+  $("#scatterLegend").innerHTML=CATS.map(c=>'<span><i style="background:'+c.c+'"></i>'+c.full+'</span>').join("")+'<span style="color:var(--mute)">размер круга — выручка</span>';
+  $("#scatterNote").innerHTML="Показаны "+data.length+" артикулов с трафиком больше 1 000 показов; "+ex+" служебных и уценённых карточек скрыты. Значки «›» — выброс за границу шкалы: мрамор рваный 20 кг с ДРР 49,9% и уценка с конверсией выше 1%.";
+  $$("#scatter .bub").forEach(el=>{
+    el.onmouseenter=ev=>{const r=byId(+el.dataset.id);showTT(ev,"<b>"+esc(r.name.slice(0,60))+"</b><div class='r'><span>Выручка</span><span>"+money(r.rev)+"</span></div><div class='r'><span>ДРР</span><span>"+pct(r.drr)+"</span></div><div class='r'><span>Конверсия</span><span>"+n2.format(r.convOrd)+"%</span></div><div class='r'><span>Выкуп</span><span>"+pct(r.buyout)+"</span></div>")};
+    el.onmousemove=moveTT;el.onmouseleave=hideTT;
+    el.onclick=()=>{hideTT();openDrawer(+el.dataset.id)};
+  });
+}
+/* ================= HEATMAP ================= */
+function renderHeat(){
+  let rows,cols,getCell;
+  if(S.hm==="все"){rows=CATS.map(c=>c.k);cols=SIZES;getCell=(r,c)=>ROWS.filter(x=>x.cat===r&&x.size===c)}
+  else if(S.hm==="грунт"){cols=["1 л","2 л","3 л","5 л","6 л"];rows=[...new Set(ROWS.filter(r=>r.cat==="Грунт").map(r=>r.fam))];getCell=(r,c)=>ROWS.filter(x=>x.fam===r&&x.size===c&&x.cat==="Грунт")}
+  else{cols=["1 л","2 л","3 л","5 л","6 л","24 л"];rows=["Керамзит","Цеолит","Диатомит","Пеностекло","Вермикулит"];getCell=(r,c)=>ROWS.filter(x=>x.fam===r&&x.size===c)}
+  const vals=[];rows.forEach(r=>cols.forEach(c=>{const g=getCell(r,c);if(g.length)vals.push(g.reduce((s,x)=>s+x.rev,0))}));
+  const mx=Math.max(...vals,1);
+  const col=v=>{const p=Math.pow(v/mx,.42);
+    const stops=[[23,18,10],[92,38,18],[176,71,31],[224,112,58],[255,176,32],[232,213,183]];
+    const i=clamp(p*(stops.length-1),0,stops.length-1.001),a=stops[Math.floor(i)],b=stops[Math.ceil(i)],f=i-Math.floor(i);
+    return "rgb("+a.map((v2,j)=>Math.round(v2+(b[j]-v2)*f)).join(",")+")"};
+  let h='<div class="hm-r"></div>'+cols.map(c=>'<div class="hm-h">'+c+'</div>').join("");
+  rows.forEach(r=>{
+    h+='<div class="hm-r">'+esc(r==="Отсыпка"?"Отсыпка сада":r)+'</div>';
+    cols.forEach(c=>{
+      const g=getCell(r,c);
+      if(!g.length){h+='<div class="hm-c empty">·</div>';return}
+      const v=g.reduce((s,x)=>s+x.rev,0),oos=g.reduce((s,x)=>s+x.oos,0),warn=g.some(x=>x.cat==="Удобрение"&&x.fam==="Цеолит");
+      const dark=v/mx>.55;
+      h+='<div class="hm-c" style="background:'+col(v)+';color:'+(dark?"#1A1005":"#E8D5B7")+'" title="'+esc(r+" · "+c+": "+money(v)+", "+g.length+" SKU, "+oos+" дней без стока")+'">'+short(v)+(warn?'<span class="hm-w">⚠</span>':"")+'</div>';
+    });
+  });
+  const el=$("#heat");el.style.gridTemplateColumns="120px repeat("+cols.length+",minmax(58px,1fr))";el.innerHTML=h;
+  const six=ROWS.filter(r=>r.size==="6 л"),five=ROWS.filter(r=>r.size==="5 л");
+  $("#heatNote").innerHTML=S.hm==="все"?"Пустые клетки — форматов нет в ассортименте. Отсыпка существует только в 20 кг и без указания фасовки.":
+    "Формат 6 л: <b style='color:var(--danger)'>"+six.length+" SKU, "+money(six.reduce((s,r)=>s+r.rev,0))+"</b> за период против <b style='color:var(--leaf)'>"+money(five.reduce((s,r)=>s+r.rev,0))+"</b> у 5 л. "+six.filter(r=>r.oos>=20).length+" из "+six.length+" провели 20+ дней без стока — линейка не мертва по спросу, она не поддерживается поставкой.";
+}
+
+/* ================= ЭКОНОМИКА ================= */
+const CTRLS=[
+ {k:"cost",l:"Себестоимость, % от цены",min:5,max:60,step:1,u:"%"},
+ {k:"comm",l:"Комиссия Ozon, %",min:5,max:30,step:.5,u:"%"},
+ {k:"logBase",l:"Логистика: база, ₽",min:20,max:90,step:1,u:" ₽"},
+ {k:"logL",l:"Логистика: ₽ за литр",min:2,max:15,step:.5,u:" ₽/л"},
+ {k:"ret",l:"Обратная логистика, ₽",min:0,max:80,step:5,u:" ₽"},
+ {k:"acq",l:"Эквайринг, %",min:0,max:3,step:.1,u:"%"},
+ {k:"tax",l:"Налог, %",min:0,max:15,step:.5,u:"%"},
+ {k:"store",l:"Хранение, ₽/шт за период",min:0,max:40,step:1,u:" ₽"},
+ {k:"pm",l:"Цена: множитель",min:.7,max:1.4,step:.01,u:"×"},
+ {k:"drrm",l:"ДРР: множитель к выгрузке",min:0,max:2,step:.05,u:"×"},
+ {k:"buy",l:"Выкуп (если не из выгрузки), %",min:50,max:100,step:1,u:"%"}
+];
+function renderCtrl(){
+  const e=S.econ;
+  let h=CTRLS.map(c=>'<div class="cg"><div class="cg-l"><span>'+c.l+'</span><b id="cv-'+c.k+'">'+num(n1.format(e[c.k]))+c.u+'</b></div>'+
+    '<input type="range" data-e="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+e[c.k]+'"'+(c.k==="buy"&&e.realBuy?' disabled style="opacity:.4"':'')+'></div>').join("");
+  h+='<div class="sw"><span>Выкуп брать из выгрузки</span><div class="tog'+(e.realBuy?" on":"")+'" data-t="realBuy"><i></i></div></div>';
+  h+='<div class="sw"><span>Считать невыкуп и возврат</span><div class="tog'+(e.retOn?" on":"")+'" data-t="retOn"><i></i></div></div>';
+  h+='<div class="cg" style="margin-top:11px"><div class="cg-l"><span>Артикул для водопада</span></div><select id="econSku" style="width:100%;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px">'+
+    '<option value="avg"'+(e.sku==="avg"?" selected":"")+'>Средний юнит среза</option>'+
+    [...ROWS].sort((a,b)=>b.rev-a.rev).map(r=>'<option value="'+r.id+'"'+(String(e.sku)===String(r.id)?" selected":"")+'>'+esc(r.name.slice(0,52))+'</option>').join("")+'</select></div>';
+  h+='<div class="cg"><div class="cg-l"><span>Коридор ДРР для правил, %</span><b id="cv-corridor">'+S.corridor+'%</b></div><input type="range" id="corrSlider" min="3" max="15" step="1" value="'+S.corridor+'"></div>';
+  $("#ctrlBody").innerHTML=h;
+  $$("[data-e]").forEach(inp=>inp.oninput=()=>{const k=inp.dataset.e;S.econ[k]=+inp.value;
+    $("#cv-"+k).textContent=num(n1.format(+inp.value))+CTRLS.find(c=>c.k===k).u;econUpdate()});
+  $$("#ctrlBody .tog").forEach(t=>t.onclick=()=>{const k=t.dataset.t;S.econ[k]=!S.econ[k];renderCtrl();econUpdate()});
+  $("#econSku").onchange=ev=>{S.econ.sku=ev.target.value;econUpdate()};
+  $("#corrSlider").oninput=ev=>{S.corridor=+ev.target.value;$("#cv-corridor").textContent=S.corridor+"%";econUpdate();renderLoss();renderTable();renderScatter();renderHero()};
+}
+function econTarget(){
+  if(S.econ.sku==="avg"){const t=agg(ROWS);
+    return {id:"avg",name:"Средневзвешенный юнит среза Hury",price:t.price,vol:ROWS.reduce((s,r)=>s+r.vol*r.qty,0)/(t.qty||1),
+      drr:t.drr,buyout:t.buyout,qty:t.qty,cat:"Грунт",size:"—",rev:t.rev,stock:t.stock,oos:0,fam:"Срез",scheme:"FBO",abc:"A",imp:t.imp,convOrd:t.convOrd}}
+  return byId(+S.econ.sku)||ROWS[0];
+}
+function econUpdate(){
+  const e=S.econ,r=econTarget(),u=econ(r,e),all=ROWS.map(x=>({r:x,u:econ(x,e)}));
+  const profit=all.reduce((s,x)=>s+x.u.total,0),neg=all.filter(x=>x.u.m<0&&x.r.qty>0);
+  const rev=agg(ROWS).rev;
+  $("#econWarn").innerHTML="<b>Демо-параметры.</b> Себестоимость "+e.cost+"%, комиссия "+n1.format(e.comm)+"%, логистика "+e.logBase+" ₽ + "+n1.format(e.logL)+" ₽/л — заданы ползунками, в выгрузке их нет. Реальные здесь только цена, объём, ДРР и выкуп. Подставьте свои цифры — модель пересчитается целиком.";
+  $("#econKpi").innerHTML=[
+    ["Прибыль по срезу",money(profit),profit>=0?"var(--leaf)":"var(--danger)","модель · "+ROWS.length+" SKU"],
+    ["Маржа к выручке",pct(rev?profit/rev*100:0),profit>=0?"var(--leaf)":"var(--danger)","после всех удержаний"],
+    ["SKU в минусе",neg.length+" из "+ROWS.filter(x=>x.qty>0).length,neg.length?"var(--danger)":"var(--leaf)","с продажами за период"],
+    ["Точка безубыточности",u.be?money(u.be):"недостижима",u.be&&u.be<=u.P?"var(--leaf)":"var(--amber)","для выбранного артикула"]
+  ].map(k=>'<div class="kpi" style="--accent:'+k[2]+'"><div class="kpi-l">'+k[0]+'</div><div class="kpi-v" style="color:'+k[2]+'">'+k[1]+'</div><div class="kpi-s">'+k[3]+'</div></div>').join("");
+  drawWaterfall(r,u);
+  $("#econMeta").innerHTML="Расчёт по "+ROWS.length+" артикулам · цена ×"+n2.format(e.pm)+" · себестоимость "+e.cost+"% · ДРР ×"+n2.format(e.drrm)+" · "+(e.realBuy?"выкуп из выгрузки":"выкуп "+e.buy+"%")+" · сортировка по прибыли";
+  const cols=[["name","Товар","l"],["price","Цена"],["vol","Объём, л"],["log","Логистика"],["ad","Реклама"],["m","Маржа ₽/шт"],["mp","Маржа %"],["be","Точка Б/У"],["total","Прибыль среза"]];
+  $("#econTbl thead").innerHTML="<tr>"+cols.map(c=>'<th class="'+(c[2]||"")+(c[0]==="name"?" nm":"")+'">'+c[1]+'</th>').join("")+"</tr>";
+  $("#econTbl tbody").innerHTML=all.sort((a,b)=>a.u.total-b.u.total).map(x=>{
+    const neg2=x.u.m<0;
+    return '<tr data-id="'+x.r.id+'"><td class="l nm"><span class="nm-t" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span><span class="nm-m"><span class="chip c">'+x.r.cat+'</span><span class="chip">'+x.r.size+'</span><span class="chip">'+x.r.qty+' шт</span></span></td>'+
+    '<td>'+n0.format(x.u.P)+'</td><td>'+n1.format(x.r.vol)+'</td><td>'+n0.format(x.u.log)+'</td><td>'+n0.format(x.u.ad)+'</td>'+
+    '<td style="color:'+(neg2?"var(--danger)":"var(--leaf)")+';font-weight:700">'+n1.format(x.u.m)+'</td>'+
+    '<td style="color:'+(neg2?"var(--danger)":"var(--leaf)")+'">'+n1.format(x.u.mp)+'</td>'+
+    '<td>'+(x.u.be?n0.format(x.u.be):"∞")+'</td>'+
+    '<td style="color:'+(x.u.total<0?"var(--danger)":"var(--cream)")+'">'+n0.format(x.u.total)+'</td></tr>'}).join("");
+  $$("#econTbl tbody tr").forEach(tr=>tr.onclick=()=>openDrawer(+tr.dataset.id));
+  renderLoss();
+  if(S.drawer!=null)renderDrawer();
+}
+function drawWaterfall(r,u){
+  const W=900,H=380,L=54,B=64,T=26;
+  const steps=[["Цена × выкуп",u.P*u.b,"#E8D5B7"],["Комиссия",-u.comm,"#E0703A"],["Эквайринг",-u.acq,"#B4471F"],["Налог",-u.tax,"#B4471F"],
+    ["Реклама",-u.ad,"#F0509E"],["Себестоимость",-u.goods,"#FFB020"],["Логистика",-u.log,"#FF5A47"],["Возврат",-u.ret,"#FF5A47"],["Хранение",-u.store,"#6AA6FF"],["Маржа",u.m,u.m>=0?"#A8E05F":"#FF5A47"]];
+  const maxV=Math.max(u.P*u.b,1)*1.06,ih=H-T-B;
+  const y=v=>T+ih-(v/maxV)*ih;
+  const bw=(W-L-24)/steps.length;
+  let s='<line x1="'+L+'" y1="'+y(0)+'" x2="'+(W-16)+'" y2="'+y(0)+'" stroke="#3A2C20"/>';
+  for(let i=0;i<=4;i++){const gv=maxV*i/4;s+='<line x1="'+L+'" y1="'+y(gv)+'" x2="'+(W-16)+'" y2="'+y(gv)+'" stroke="#221A13"/>'+
+    '<text x="'+(L-8)+'" y="'+(y(gv)+4)+'" fill="#8E7F6C" font-size="10.5" text-anchor="end" font-family="monospace">'+n0.format(gv)+'</text>'}
+  let run=0;
+  steps.forEach((st,i)=>{
+    const x=L+i*bw+5,w=bw-10;let top,bot;
+    if(i===0){run=st[1];top=y(run);bot=y(0)}
+    else if(i===steps.length-1){top=y(Math.max(st[1],0));bot=y(Math.min(st[1],0))}
+    else{const nx=run+st[1];top=y(Math.max(run,nx));bot=y(Math.min(run,nx));run=nx}
+    const h=Math.max(2,bot-top);
+    s+='<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="3" fill="'+st[2]+'" fill-opacity="'+(i===0||i===steps.length-1?".92":".78")+'" stroke="'+st[2]+'"/>';
+    s+='<text x="'+(x+w/2)+'" y="'+(top-6)+'" fill="'+st[2]+'" font-size="11" text-anchor="middle" font-family="monospace" font-weight="700">'+n0.format(st[1])+'</text>';
+    const words=st[0].split(" ");
+    words.forEach((wd,j)=>{s+='<text x="'+(x+w/2)+'" y="'+(H-B+18+j*13)+'" fill="#C4B49E" font-size="10.5" text-anchor="middle">'+esc(wd)+'</text>'});
+    if(i<steps.length-1&&i>0)s+='<line x1="'+(x+w)+'" y1="'+y(run)+'" x2="'+(x+bw+5)+'" y2="'+y(run)+'" stroke="#3A2C20" stroke-dasharray="3 3"/>';
+  });
+  $("#waterfall").innerHTML=s;
+  $("#wfNote").innerHTML="<b style='color:var(--cream)'>"+esc(r.name)+"</b> · цена "+n0.format(u.P)+" ₽, объём "+n1.format(r.vol)+" л, ДРР "+pct(u.drr)+", выкуп "+pct(u.b*100)+". Логистика "+n0.format(u.log)+" ₽ забирает "+pct(u.P?u.log/u.P*100:0)+" цены. "+
+    (u.m>=0?"Маржа <b style='color:var(--leaf)'>"+n1.format(u.m)+" ₽/шт</b>.":"Маржа <b style='color:var(--danger)'>"+n1.format(u.m)+" ₽/шт</b> — при этих параметрах артикул убыточен.")+
+    (u.be?" Безубыточность наступает с цены <b style='color:var(--amber)'>"+n0.format(u.be)+" ₽</b>.":" При текущей структуре расходов безубыточность недостижима ни при какой цене.");
+}
+
+/* ================= СЕЗОННОСТЬ ================= */
+const SEASON=[["Дек 25",.62],["Янв",.55],["Фев",.82],["Мар",1.38],["Апр",1.62],["Май",1.44],["Июн",1.02],["Июл",.86],["Авг",.92],["Сен",1.08],["Окт",.94],["Ноя",1]];
+function renderSeason(){
+  const t=agg(ROWS),W=980,H=400,L=68,Rr=22,T=24,B=56;
+  const base=S.sm==="rev"?t.rev:t.qty;
+  const vals=SEASON.map(s=>base*s[1]);
+  const mx=Math.max(...vals)*1.14,ih=H-T-B,bw=(W-L-Rr)/12;
+  const y=v=>T+ih-v/mx*ih;
+  let s='';
+  for(let i=0;i<=4;i++){const gv=mx*i/4;s+='<line x1="'+L+'" y1="'+y(gv)+'" x2="'+(W-Rr)+'" y2="'+y(gv)+'" stroke="#221A13"/>'+
+    '<text x="'+(L-8)+'" y="'+(y(gv)+4)+'" fill="#8E7F6C" font-size="10.5" text-anchor="end" font-family="monospace">'+short(gv)+'</text>'}
+  let line="";
+  SEASON.forEach((m,i)=>{
+    const v=vals[i],x=L+i*bw+7,w=bw-14,h=ih-(y(v)-T),anchor=i===11;
+    const c=anchor?"#A8E05F":(m[1]>1.2?"#E0703A":m[1]<.7?"#4a3c2c":"#B4471F");
+    s+='<rect class="sb" data-i="'+i+'" x="'+x+'" y="'+y(v)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="4" fill="'+c+'" fill-opacity="'+(anchor?.95:.72)+'" stroke="'+(anchor?"#A8E05F":"transparent")+'" style="cursor:pointer"/>';
+    s+='<text x="'+(x+w/2)+'" y="'+(H-B+18)+'" fill="'+(anchor?"#A8E05F":"#C4B49E")+'" font-size="11" text-anchor="middle" font-weight="'+(anchor?700:400)+'">'+m[0]+'</text>';
+    s+='<text x="'+(x+w/2)+'" y="'+(y(v)-7)+'" fill="#8E7F6C" font-size="10" text-anchor="middle" font-family="monospace">'+short(v)+'</text>';
+    line+=(i?" L":"M")+(x+w/2)+" "+y(v);
+  });
+  s+='<path d="'+line+'" fill="none" stroke="#35C6A8" stroke-width="1.6" stroke-opacity=".55" stroke-dasharray="4 4"/>';
+  s+='<text x="'+(L+8)+'" y="'+(T+14)+'" fill="#A8E05F" font-size="11.5" font-weight="700">Ноябрь — якорь: факт среза</text>';
+  $("#season").innerHTML=s;
+  $$("#season .sb").forEach(el=>{
+    el.onmouseenter=ev=>{const i=+el.dataset.i;showTT(ev,"<b>"+SEASON[i][0]+"</b><div class='r'><span>"+(S.sm==="rev"?"Выручка":"Заказы")+"</span><span>"+(S.sm==="rev"?money(vals[i]):n0.format(vals[i])+" шт")+"</span></div><div class='r'><span>К ноябрю</span><span>"+n2.format(SEASON[i][1])+"×</span></div><div style='color:#FFB020;font-size:11px;margin-top:4px'>"+(i===11?"факт выгрузки":"демо-модель")+"</div>")};
+    el.onmousemove=moveTT;el.onmouseleave=hideTT;
+  });
+  $("#seasonNotes").innerHTML=[
+    ["Март — май","Пик сезона субстратов: рассада, пересадка, дача. Сток и рекламный бюджет планируются в январе–феврале, не в апреле.","var(--clay)"],
+    ["Декабрь — февраль","Низкий сезон. Окно для ремонта карточек, объединения дублей, распродажи затоварки и переговоров по закупке.","var(--info)"],
+    ["Что нужно для факта","Выгрузка «Товары» за 12 окон по месяцам либо отчёт «Заказы» с датами. Тогда кривая станет реальной и по ней можно считать закупку.","var(--amber)"]
+  ].map(x=>'<div class="card pad" style="border-left:3px solid '+x[2]+'"><b style="font-size:13.5px;color:'+x[2]+'">'+x[0]+'</b><div style="font-size:12.5px;color:var(--dim);margin-top:5px">'+x[1]+'</div></div>').join("");
+}
+
+/* ================= КАТЕГОРИИ / СВЕРКА ================= */
+function renderCats(){
+  const mx=Math.max(...CATS.map(c=>c.rev)),tot=CATS.reduce((s,c)=>s+c.rev,0);
+  $("#catBars").innerHTML=CATS.map(c=>'<div class="catrow"><div class="catn"><i style="background:'+c.c+'"></i>'+(c.k==="Отсыпка"?"Отсыпка":c.k)+'</div>'+
+    '<div class="catbar"><i style="width:'+(c.rev/mx*100)+'%;background:linear-gradient(90deg,'+c.c+'99,'+c.c+')"></i><span>'+pct(c.rev/tot*100)+'</span></div>'+
+    '<div class="catv">'+short(c.rev)+' ₽</div><div class="catv catd '+(c.dyn>0?"up":c.dyn<0?"down":"neu")+'">'+(c.dyn===0?"0%":sign(c.dyn))+'</div></div>').join("");
+  const cols=["Категория","Заказано ₽","Δ суммы","Шт","Ср. цена","Δ цены","Продавцов","Брендов","Выкуп","Доля топ-5"];
+  $("#catTbl thead").innerHTML="<tr>"+cols.map((c,i)=>'<th class="'+(i===0?"l":"")+'">'+c+'</th>').join("")+"</tr>";
+  $("#catTbl tbody").innerHTML=CATS.map(c=>'<tr style="cursor:default"><td class="l"><b style="color:'+c.c+'">'+esc(c.full)+'</b></td><td>'+n0.format(c.rev)+'</td>'+
+    '<td class="'+(c.dyn>0?"up":c.dyn<0?"down":"neu")+'">'+(c.dyn===0?"0%":sign(c.dyn))+'</td><td>'+n0.format(c.qty)+'</td><td>'+n0.format(c.price)+' ₽</td>'+
+    '<td class="'+(c.pdyn>0?"up":"down")+'">'+sign(c.pdyn)+'</td><td>'+c.sellers+'</td><td>'+c.brands+'</td><td>'+pct(c.buyout)+'</td><td>'+pct(c.top5)+'</td></tr>').join("")+
+    '<tr style="cursor:default;background:rgba(224,112,58,.08)"><td class="l"><b>Итого</b></td><td><b>'+n0.format(tot)+'</b></td><td>—</td><td><b>'+n0.format(CATS.reduce((s,c)=>s+c.qty,0))+'</b></td><td colspan="6"></td></tr>';
+  const rc=CATS.map(c=>{const g=ROWS.filter(r=>r.cat===c.k);const s=g.reduce((a,r)=>a+r.rev,0),q=g.reduce((a,r)=>a+r.qty,0);
+    return {c,s,q,d:s-c.rev,dq:q-c.qty,p:(s-c.rev)/c.rev*100}});
+  $("#reconTbl thead").innerHTML="<tr><th class='l'>Категория</th><th>Σ по товарам</th><th>Файл категорий</th><th>Расхождение</th><th>%</th></tr>";
+  $("#reconTbl tbody").innerHTML=rc.map(x=>'<tr style="cursor:default"><td class="l"><b style="color:'+x.c.c+'">'+x.c.k+'</b></td><td>'+n0.format(x.s)+'</td><td>'+n0.format(x.c.rev)+'</td>'+
+    '<td class="'+(Math.abs(x.p)>2?"down":"neu")+'">'+(x.d>0?"+":"")+n0.format(x.d)+'</td><td class="'+(Math.abs(x.p)>2?"down":"neu")+'">'+sign(x.p)+'</td></tr>').join("")+
+    (()=>{const a=rc.reduce((s,x)=>s+x.s,0),b=rc.reduce((s,x)=>s+x.c.rev,0);
+      return '<tr style="cursor:default;background:rgba(224,112,58,.08)"><td class="l"><b>Итого</b></td><td><b>'+n0.format(a)+'</b></td><td><b>'+n0.format(b)+'</b></td><td><b>'+(a-b>0?"+":"")+n0.format(a-b)+'</b></td><td>'+sign((a-b)/b*100)+'</td></tr>'})();
+  $("#reconNote").innerHTML="Две выгрузки не сходятся рубль в рубль: товаров даёт "+money(rc.reduce((s,x)=>s+x.s,0))+", категорий — "+money(rc.reduce((s,x)=>s+x.c.rev,0))+". Разница "+pct(Math.abs((rc.reduce((s,x)=>s+x.s,0)-rc.reduce((s,x)=>s+x.c.rev,0))/rc.reduce((s,x)=>s+x.c.rev,0)*100))+" — типичный эффект разных окон агрегации и того, что файл «Категории» показывает только лучшие категории 3 уровня. Для управленческих решений берётся одна база (товары), для рыночной картины — вторая. Смешивать их в одном отчёте нельзя.";
+}
+
+/* ================= ПРОВЕРКА ================= */
+function renderHygiene(){
+  const six=ROWS.filter(r=>r.size==="6 л"),zero=ROWS.filter(r=>r.stock===0&&r.qty>0);
+  const uz=ROWS.filter(r=>r.name.includes("Уцененный"));
+  const noSize=ROWS.filter(r=>r.size==="н/д");
+  const tail=ROWS.filter(r=>r.qty<=4);
+  const H=[
+   {c:"var(--danger)",t:"Цеолит 6 л лежит не в своей категории",tag:"критично",
+    b:"Артикул 3664477885 «Цеолит 3-5 мм, 6 л» отнесён к «Удобрению», тогда как все цеолиты 3 л — в «Дренаже». Категория определяет комиссию, полку и поисковые фильтры: товар не попадает в выдачу по дренажу.",
+    e:"Цеолит 3 л (Дренаж): 766 359 ₽ / 3 147 шт · Цеолит 6 л (Удобрение): 225 ₽ / 1 шт, 28 из 28 дней без стока · <a href='https://www.ozon.ru/product/3664477885' target='_blank' rel='noopener'>карточка</a>"},
+   {c:"var(--magenta)",t:"Чужой бренд в карточке продавца",tag:"бренд",
+    b:"Артикул 6432629463 «Керамзит 5-10 мм, 5 л ZIPLOCK» указан под брендом «Рабаз», хотя продавец — Hury. Брендовая полка, отзывы и поисковая выдача по запросу «Hury керамзит» на эту карточку не работают.",
+    e:"4 655 ₽ / 18 шт · 1 отзыв · 27 из 28 дней без стока · <a href='https://www.ozon.ru/product/6432629463' target='_blank' rel='noopener'>карточка</a>"},
+   {c:"var(--amber)",t:"Линейка 6 л не поддерживается стоком",tag:"ассортимент",
+    b:six.length+" артикулов формата 6 л дали "+money(six.reduce((s,r)=>s+r.rev,0))+" — это "+pct(six.reduce((s,r)=>s+r.rev,0)/agg(ROWS).rev*100)+" среза. "+six.filter(r=>r.oos>=20).length+" из них провели 20+ дней без остатка. Формат 5 л при этом даёт "+money(ROWS.filter(r=>r.size==="5 л").reduce((s,r)=>s+r.rev,0))+". Спрос на большой формат не проверен — его просто нечем продавать.",
+    e:"Замиокулькас: 5 л — 1 291 302 ₽, 6 л — 271 ₽, 3 л — 182 ₽ · Орхидеи: 3 л — 143 737 ₽, 6 л — 880 ₽"},
+   {c:"var(--info)",t:"Дубли уценки без отзывов",tag:"дубли",
+    b:uz.length+" уценённых карточки с нулевым рейтингом и нулём отзывов, три из них называются одинаково — «Диатомит 2-5 мм, 3 л Уцененный товар». Выкуп 0–50%. Такие карточки размывают выдачу и тянут вниз восприятие бренда.",
+    e:"Суммарно "+money(uz.reduce((s,r)=>s+r.rev,0))+" · ID: "+uz.map(r=>r.id).join(", ")},
+   {c:"var(--cream)",t:"Название без фасовки",tag:"контент",
+    b:noSize.length+" карточки мрамора не содержат в названии ни веса, ни объёма — «Мрамор белый галтованный, 20-40мм, Hury». Покупатель не понимает, что покупает, и уходит к тому, у кого написано «20 кг». Конверсия этих карточек 0,08–0,41% против 0,13% у версии с явной фасовкой при цене вдвое выше.",
+    e:"ID: "+noSize.map(r=>r.id).join(", ")+" · суммарно "+money(noSize.reduce((s,r)=>s+r.rev,0))},
+   {c:"var(--danger)",t:"Нулевой остаток у работающих артикулов",tag:"сток",
+    b:zero.length+" артикулов продавали в этом окне и закончили период с нулём на складе. Это не «мёртвый хвост» — это спрос, который завтра уйдёт к конкуренту.",
+    e:"Топ по потерям: Спатифиллум 5 л (22 дня без стока), Агроперлит 5 л (24 дня, −88% к прошлому периоду), Керамзит 10-20 3 л (28 дней)"},
+   {c:"var(--mute)",t:"Хвост из единичных продаж",tag:"решение",
+    b:tail.length+" артикулов продали 4 штуки или меньше за 28 дней. Каждый требует карточки, места на складе и строки в отчётах. Решение по каждому: поддержать стоком или объединить/вывести.",
+    e:"Суммарная выручка хвоста: "+money(tail.reduce((s,r)=>s+r.rev,0))+" ("+pct(tail.reduce((s,r)=>s+r.rev,0)/agg(ROWS).rev*100)+" среза)"}
+  ];
+  $("#hygiene").innerHTML=H.map(x=>'<div class="hyc reveal" style="--accent:'+x.c+'"><div class="hy-h"><span class="hy-t">'+esc(x.t)+'</span><span class="tag mute">'+x.tag+'</span></div><div class="hy-b">'+esc(x.b)+'</div><div class="hy-e">'+x.e+'</div></div>').join("");
+  observeReveals();
+}
+
+/* ================= ДАННЫЕ / МЕТОДИКА ================= */
+function renderNeed(){
+  const N=[
+   [1,"Себестоимость по SKU","Закупочная цена или правило её расчёта. Без неё юнит-экономика остаётся демо: сейчас себестоимость задана ползунком.",0],
+   [1,"Фактические тарифы площадки","Комиссия по категориям, логистика FBO/FBS по объёму, хранение, стоимость возврата — из кабинета или из отчёта о реализации.",0],
+   [1,"Отчёт по рекламе в рублях","Расход по кампаниям и артикулам. Сейчас расход восстановлен из колонки ДРР — это оценка, а не факт.",0],
+   [1,"Выгрузки за 7 и 90 дней","Чтобы переключатель периодов показывал факт, а не модель. Формат — тот же файл «Товары».",0],
+   [1,"История по месяцам","12 окон или отчёт по заказам с датами — для сезонности и планирования закупки.",0],
+   [1,"Остатки по кластерам","Сейчас видно только суммарный остаток и число дней без стока. Кластеры покажут, где именно рвётся поставка.",0],
+   [0,"Выгрузка «Товары» · 74 SKU","Получена и загружена в отчёт целиком, без изменений значений.",1],
+   [0,"Выгрузка «Категории» · 6 строк","Получена и загружена, сверена с товарной выгрузкой.",1]
+  ];
+  $("#needList").innerHTML=N.map(x=>'<div class="ck'+(x[3]?" ok":"")+'"><div class="ckm">'+(x[3]?"✓":"!")+'</div><div><b>'+esc(x[1])+'</b>'+esc(x[2])+'</div></div>').join("");
+  $("#copyNeed").onclick=()=>copy(N.filter(x=>!x[3]).map((x,i)=>(i+1)+". "+x[1]+" — "+x[2]).join("\n"),"Список запрошенных данных скопирован");
+  const M=[
+   ["Воронка","Показы → просмотры карточки → корзина → заказы. Конверсия показ→карточка и показ→заказ пересчитаны из абсолютных колонок и совпадают со значениями выгрузки. Корзина восстановлена: cardV × «в корзину из карточки» + searchV × «в корзину из поиска»."],
+   ["Упущенная выручка","База — колонка «Упущенные продажи» Ozon. Калибровка — среднесуточные продажи ₽ × дни без остатка × k, но не меньше базы. Верхняя граница — то же без понижающего коэффициента. Это сценарии спроса, а не факт продаж."],
+   ["ДРР и расход","Расход ≈ выручка × ДРР из выгрузки. Перерасходом считается превышение коридора (по умолчанию 7%), а не весь расход."],
+   ["ABC","Сортировка по выручке, накопленная доля: A — до 80%, B — до 95%, C — остальное. Считается по всему срезу, не по фильтру."],
+   ["Покрытие стока","Остаток ÷ среднесуточные продажи в штуках. Больше 120 дней — затоварка, ноль при продажах — сток-аут."],
+   ["Юнит-экономика (демо)","Маржа = Цена × Выкуп × (1 − комиссия − эквайринг − налог) − Цена × ДРР − Себестоимость × Выкуп − Логистика − Возврат × (1 − выкуп) − Хранение. Логистика = база + ₽/л × объём из выгрузки. Точка безубыточности — цена, при которой маржа равна нулю."],
+   ["Демо-периоды","7 и 90 дней построены от реального среза 28 дней (масштаб по артикулам). Нужны только чтобы показать отчёт в другом окне — это не выгрузка площадки."]
+  ];
+  $("#method").innerHTML=M.map(x=>'<div><b style="color:var(--cream);font-size:13px">'+x[0]+'</b><div style="margin-top:3px">'+esc(x[1])+'</div></div>').join("");
+}
+
+/* ================= DRAWER ================= */
+function openDrawer(id){
+  const r=byId(id);if(!r)return;
+  S.drawer=id;renderDrawer();
+  $("#drawer").classList.add("on");$("#drawer").setAttribute("aria-hidden","false");
+  $("#scrim").classList.add("on");document.body.classList.add("lock");renderTable();
+}
+function closeDrawer(){S.drawer=null;$("#drawer").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true");
+  $("#scrim").classList.remove("on");document.body.classList.remove("lock");renderTable()}
+function renderDrawer(){
+  const r=byId(S.drawer);if(!r)return;
+  const u=econ(r,S.econ),v=verdicts(r),t=agg(ROWS);
+  const stages=[["Показы",r.imp,null],["Карточка",r.cardV,r.convCard],["Корзина · расчёт",r.carts,r.cardV?r.carts/r.cardV*100:0],["Заказы",r.qty,r.cart2ord]];
+  const inSt=S.period-r.oos;
+  const lost=S.scen==="base"?r.lost:S.scen==="upper"?r.lostUp:r.lostCal;
+  const rowsHtml=[
+    ["Выручка",money(r.rev)],["Заказы",r.qty+" шт"],["Ср. цена",n0.format(r.price)+" ₽"],
+    ["Выкуп",pct(r.buyout)],["ДРР",pct(r.drr)],["Расход ≈",money(r.ad)],
+    ["Остаток",r.stock+" шт"],["Без стока",r.oos+" дн"],["Покрытие",r.cover>9000?"∞":(r.stock?n0.format(r.cover)+" дн":"0")],
+    ["Конв. в заказ",n2.format(r.convOrd)+"%"],["Отзывы",n0.format(r.reviews)],["Рейтинг",r.rating?n1.format(r.rating):"—"]
+  ];
+  const acts=[];
+  if(r.stock===0)acts.push("Поставить товар: остаток ноль при "+r.qty+" продажах за период. Оценка недополученного — "+money(lost)+".");
+  if(r.oos>=7&&r.advDays>0)acts.push("Остановить рекламу до поставки: "+r.advDays+" дней продвижения, из них "+r.oos+" без стока ≈ "+money(r.ad*r.oosShare)+" мимо кассы.");
+  if(r.drr>S.corridor)acts.push("ДРР "+pct(r.drr)+" выше коридора "+S.corridor+"%: перерасход ≈ "+money((r.drr-S.corridor)/100*r.rev)+". Снизить ставки.");
+  if(r.buyout<S.target&&r.qty>=5)acts.push("Выкуп "+pct(r.buyout)+": проверить упаковку и габариты в карточке, потери ≈ "+money((S.target-r.buyout)/100*r.rev)+".");
+  if(r.stock>0&&r.cover>120)acts.push("Затоварка: "+r.stock+" шт при покрытии "+(r.cover>9000?"∞":n0.format(r.cover)+" дн")+". Распродажа или вывоз.");
+  if(r.advDays===0&&r.convOrd>=t.convOrd&&r.rev>1000)acts.push("Включить продвижение: конверсия "+n2.format(r.convOrd)+"% выше средней по срезу, реклама не шла ни дня.");
+  if(u.m<0)acts.push("При текущих демо-параметрах маржа "+n1.format(u.m)+" ₽/шт. Безубыточность с цены "+(u.be?n0.format(u.be)+" ₽":"недостижима")+".");
+  if(r.id===3664477885)acts.push("Перенести в категорию «Дренаж» — сейчас «Удобрение», как у цеолитов 3 л.");
+  if(r.brand!=="Hury")acts.push("Исправить бренд на Hury — сейчас «"+r.brand+"».");
+  if(!acts.length)acts.push("Явных проблем нет: держать цену и сток, не демпинговать без причины.");
+  $("#drawer").innerHTML=
+   '<div class="dr-h"><div class="dr-top"><div><div class="dr-t">'+esc(r.name)+'</div>'+
+   '<div class="nm-m" style="margin-top:7px"><span class="chip c">'+r.cat+'</span><span class="chip">'+r.size+'</span><span class="chip">'+r.scheme+'</span><span class="chip">'+r.brand+'</span><span class="chip" style="color:var(--amber)">ABC '+r.abc+'</span>'+(r.tag?'<span class="chip">'+TAGN[r.tag]+'</span>':'')+'</div></div>'+
+   '<button class="dr-x" id="drX" aria-label="Закрыть">✕</button></div>'+
+   '<div class="vd" style="justify-content:flex-start">'+(v.map(x=>'<span class="v '+x[0]+'">'+x[1]+'</span>').join("")||'<span class="v g">норма</span>')+'</div></div>'+
+   '<div class="dr-b">'+
+   '<div class="dr-k">'+rowsHtml.map(x=>'<div class="dr-kk"><div>'+x[0]+'</div><div>'+x[1]+'</div></div>').join("")+'</div>'+
+   '<div><div class="dr-sec" style="margin-bottom:9px">Воронка артикула</div><div class="mini-f">'+
+   stages.map(s=>{const w=r.imp?s[1]/r.imp*100:0;return '<div class="mini-r"><span class="nn">'+s[0]+'</span><span class="bn"><i style="width:'+clamp(Math.pow(w/100,.35)*100,1.5,100)+'%"></i></span><span class="vv">'+n0.format(s[1])+'</span></div>'}).join("")+
+   '</div><div style="font-size:11.5px;color:var(--mute);margin-top:7px">Шкала сжата, цифры реальные. Корзина — расчёт из конверсий выгрузки.</div></div>'+
+   '<div><div class="dr-sec" style="margin-bottom:9px">Наличие · '+S.period+' дней</div>'+
+   '<div class="stockbar"><i class="ok" style="width:'+(inSt/S.period*100)+'%">'+inSt+' дн в наличии</i><i class="no" style="width:'+(r.oos/S.period*100)+'%">'+(r.oos?r.oos+" дн нет":"")+'</i></div>'+
+   '<div style="font-size:11.5px;color:var(--mute);margin-top:6px">Пропорция реальная, порядок дней в выгрузке не указан.</div></div>'+
+   '<div><div class="dr-sec" style="margin-bottom:9px">Экономика <span class="tag demo">демо</span></div>'+
+   '<div class="dr-k" style="grid-template-columns:repeat(2,1fr)">'+
+   [["Маржа ₽/шт",n1.format(u.m)],["Маржа %",n1.format(u.mp)],["Точка Б/У",u.be?n0.format(u.be)+" ₽":"∞"],["Логистика",n0.format(u.log)+" ₽"],
+    ["Себестоимость",n0.format(u.goods)+" ₽"],["Реклама",n0.format(u.ad)+" ₽"]].map(x=>'<div class="dr-kk"><div>'+x[0]+'</div><div style="color:'+(x[0].startsWith("Маржа")?(u.m>=0?"var(--leaf)":"var(--danger)"):"var(--text)")+'">'+x[1]+'</div></div>').join("")+'</div></div>'+
+   '<div><div class="dr-sec" style="margin-bottom:9px">Действие</div><div style="display:grid;gap:7px">'+
+   acts.map(a=>'<div class="lact" style="margin:0">'+esc(a)+'</div>').join("")+'</div></div>'+
+   (r.prev!=null?'<div class="note">Оценка прошлого периода по колонке динамики: '+money(r.prev)+' → '+money(r.rev)+' ('+sign(r.dyn)+').</div>':'')+
+   '<div class="note">Артикул создан '+r.created+' · объём '+n1.format(r.vol)+' л · минимальная цена в выгрузке '+n0.format(r.minPrice)+' ₽ · доля заказов по акциям '+pct(r.promoShare)+'.</div>'+
+   '</div>'+
+   '<div class="dr-f"><a class="btn" href="https://www.ozon.ru/product/'+r.id+'" target="_blank" rel="noopener">Карточка ↗</a>'+
+   '<button class="btn" id="drCopy">Копировать разбор</button><button class="btn pri" id="drNext">Следующий →</button></div>';
+  $("#drX").onclick=closeDrawer;
+  $("#drNext").onclick=()=>{const f=filtered(),i=f.findIndex(x=>x.id===r.id);openDrawer(f[(i+1)%f.length].id)};
+  $("#drCopy").onclick=()=>{
+    const txt="HURY · "+r.name+"\nАртикул "+r.id+" · "+r.cat+" · "+r.size+" · "+r.scheme+
+    "\nПериод: "+S.period+" дней"+(S.period!==28?" (ДЕМО)":" (факт 06.11–03.12.2026)")+
+    "\nВыручка: "+money(r.rev)+" · заказы: "+r.qty+" шт · ср. цена: "+n0.format(r.price)+" ₽"+
+    "\nВоронка: показы "+n0.format(r.imp)+" → карточка "+n0.format(r.cardV)+" ("+n2.format(r.convCard)+"%) → корзина ≈"+n0.format(r.carts)+" → заказы ("+n2.format(r.convOrd)+"% от показа)"+
+    "\nВыкуп "+pct(r.buyout)+" · ДРР "+pct(r.drr)+" (расход ≈"+money(r.ad)+") · остаток "+r.stock+" шт · без стока "+r.oos+" дн"+
+    "\nУпущенная выручка ("+({base:"база Ozon",cal:"калибровка",upper:"верхняя граница"}[S.scen])+"): "+money(lost)+
+    "\nЭкономика (демо-параметры): маржа "+n1.format(u.m)+" ₽/шт ("+n1.format(u.mp)+"%), точка Б/У "+(u.be?n0.format(u.be)+" ₽":"недостижима")+
+    "\nДействия:\n"+acts.map((a,i)=>(i+1)+". "+a).join("\n")+
+    "\n\nШумелкин Е.А. · shumelkin-audit.ru";
+    copy(txt,"Разбор артикула скопирован")};
+}
+
+/* ================= TOOLTIP ================= */
+function showTT(ev,html){const t=$("#tt");t.innerHTML=html;t.classList.add("on");moveTT(ev)}
+function moveTT(ev){const t=$("#tt"),w=t.offsetWidth,h=t.offsetHeight;
+  let x=ev.clientX+16,y=ev.clientY+16;
+  if(x+w>innerWidth-10)x=ev.clientX-w-16;if(y+h>innerHeight-10)y=ev.clientY-h-16;
+  t.style.left=Math.max(8,x)+"px";t.style.top=Math.max(8,y)+"px"}
+function hideTT(){$("#tt").classList.remove("on")}
+
+/* ================= ГРАНУЛЫ (фон) ================= */
+function granules(){
+  const c=$("#granules");if(!c)return;const ctx=c.getContext("2d");if(!ctx)return;
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,dpr=1,parts=[],raf=null,vis=true;
+  const cols=["#E0703A","#E8D5B7","#FFB020","#35C6A8","#A8E05F","#B4471F"];
+  function size(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
+    W=Math.max(1,r.width);H=Math.max(1,r.height);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(clamp(W*H/13000,40,130));parts=[];
+    const rnd=mulberry32(20261203);
+    for(let i=0;i<n;i++)parts.push({x:rnd()*W,y:rnd()*H,r:1.4+rnd()*5.4,v:.06+rnd()*.32,a:.08+rnd()*.4,c:cols[Math.floor(rnd()*cols.length)],p:rnd()*6.28});
+  }
+  function draw(){ctx.clearRect(0,0,W,H);
+    for(const p of parts){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill()}
+    ctx.globalAlpha=1}
+  function tick(){for(const p of parts){p.y-=p.v;p.x+=Math.sin(p.p+p.y*.006)*.16;if(p.y<-8){p.y=H+8;p.x=Math.random()*W}}draw();raf=requestAnimationFrame(tick)}
+  size();draw();
+  if(!reduce){const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;
+    if(vis&&!raf)raf=requestAnimationFrame(tick);else if(!vis&&raf){cancelAnimationFrame(raf);raf=null}},{threshold:0});
+    io.observe(c);raf=requestAnimationFrame(tick)}
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{size();draw()},160)});
+}
+
+/* ================= REVEAL / NAV ================= */
+let revObs=null;
+function observeReveals(){
+  if(!revObs)revObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revObs.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});
+  $$(".reveal:not(.in)").forEach(el=>revObs.observe(el));
+}
+function navSpy(){
+  const ids=$$("main section[id]"),links=$$("#navLinks a");
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+    links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}})},{rootMargin:"-45% 0px -50% 0px"});
+  ids.forEach(s=>io.observe(s));
+}
+
+/* ================= ОБЩИЙ РЕНДЕР ================= */
+function renderAll(){
+  renderHero();renderFunnel();renderScen();renderLoss();renderTable();renderScatter();renderHeat();econUpdate();renderSeason();
+}
+function setPeriod(p){
+  S.period=p;ROWS=build(p);
+  $$("#periodSw button").forEach(b=>b.classList.toggle("on",+b.dataset.p===p));
+  const bar=$("#demobar");
+  if(p!==28){bar.classList.add("on");bar.innerHTML="⚠ ДЕМО-ПЕРИОД "+p+" дней: числа смоделированы от реальной выгрузки 28 дней. Разделы «Категории», «Сверка» и «Проверка» всегда остаются на факте 06.11 — 03.12.2026.";}
+  else bar.classList.remove("on");
+  renderAll();if(S.drawer!=null)renderDrawer();
+  toast(p===28?"Период: факт 28 дней":"Период "+p+" дней — демо-модель");
+}
+
+/* ================= ИНИЦИАЛИЗАЦИЯ ================= */
+function init(){
+  renderFilters();setVM();renderCtrl();renderCats();renderHygiene();renderNeed();renderAll();
+  granules();observeReveals();navSpy();
+  $$("#periodSw button").forEach(b=>b.onclick=()=>setPeriod(+b.dataset.p));
+  $("#kSlider").oninput=e=>{S.k=+e.target.value;$("#kVal").textContent=n2.format(S.k);ROWS=build(S.period);renderScen();renderLoss();renderHero();if(S.drawer!=null)renderDrawer()};
+  let qt;$("#q").oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();renderTable()},130)};
+  $("#fCat").onchange=e=>{S.cat=e.target.value;renderTable()};
+  $("#fSize").onchange=e=>{S.size=e.target.value;renderTable()};
+  $("#fScheme").onchange=e=>{S.scheme=e.target.value;renderTable()};
+  $("#vmDir").onclick=()=>{S.view="director";setVM();renderTable()};
+  $("#vmAna").onclick=()=>{S.view="analyst";setVM();renderTable()};
+  $("#resetF").onclick=()=>{Object.assign(S,{q:"",cat:"all",size:"all",scheme:"all",flag:"all",sort:{k:"rev",d:-1}});
+    $("#q").value="";$("#fCat").value="all";$("#fSize").value="all";$("#fScheme").value="all";S.views._active=-1;renderFilters();renderTable();toast("Фильтры сброшены")};
+  $("#saveView").onclick=()=>{
+    const n=(S.q?S.q+" · ":"")+(S.cat!=="all"?S.cat+" · ":"")+(S.flag!=="all"?S.flag:"вид")+" "+(S.views.length+1);
+    S.views.push({n:n.slice(0,26),q:S.q,cat:S.cat,size:S.size,scheme:S.scheme,flag:S.flag,view:S.view});persist();renderFilters();toast("Вид сохранён в этом браузере")};
+  $("#csvSku").onclick=()=>{
+    const rows=filtered();
+    const head=["Артикул","Название","Категория","Формат","Линейка","Бренд","Схема","ABC","Выручка ₽","Динамика %","Заказы шт","Ср. цена ₽","Выкуп %","ДРР %","Расход реклама ₽","Показы","Просмотры карточки","Корзина (расчёт)","Конверсия показ→заказ %","Дней без стока","Остаток шт","Покрытие дней","Упущено база ₽","Упущено калибровка ₽","Упущено верх ₽","Отзывы","Рейтинг","Ссылка"];
+    dl("Hury_SKU_"+S.period+"d"+(S.period!==28?"_DEMO":"")+".csv",[head,...rows.map(r=>[r.id,r.name,r.cat,r.size,r.fam,r.brand,r.scheme,r.abc,r.rev,r.dyn==null?"":num(r.dyn),r.qty,r.price,num(r.buyout),num(r.drr),Math.round(r.ad),r.imp,r.cardV,r.carts,num(n2.format(r.convOrd)),r.oos,r.stock,r.cover>9000?"":Math.round(r.cover),r.lost,Math.round(r.lostCal),Math.round(r.lostUp),r.reviews,num(r.rating),"https://www.ozon.ru/product/"+r.id])]);
+  };
+  $("#econReset").onclick=()=>{S.econ={...DEF_ECON};renderCtrl();econUpdate();toast("Параметры модели сброшены")};
+  $("#econRand").onclick=()=>{const r=Math.random;
+    S.econ={...S.econ,cost:Math.round(12+r()*38),comm:Math.round((10+r()*14)*2)/2,logBase:Math.round(30+r()*45),logL:Math.round((3+r()*9)*2)/2,
+      ret:Math.round(r()*12)*5,acq:Math.round((1+r()*1.4)*10)/10,tax:Math.round(r()*14)/2,store:Math.round(r()*28),pm:Math.round((.85+r()*.4)*100)/100,drrm:Math.round((.5+r()*1.2)*20)/20};
+    renderCtrl();econUpdate();toast("Случайный сценарий применён — это стресс-тест, не факт")};
+  $("#econCsv").onclick=()=>{
+    const head=["Артикул","Название","Категория","Формат","Цена база ₽","Цена модель ₽","Объём л","Выкуп %","ДРР модель %","Себестоимость ₽","Логистика ₽","Реклама ₽","Комиссия ₽","Эквайринг ₽","Налог ₽","Возврат ₽","Хранение ₽","Маржа ₽/шт","Маржа %","Точка Б/У ₽","Заказы шт","Прибыль среза ₽"];
+    dl("Hury_economics_DEMO.csv",[head,...ROWS.map(r=>{const u=econ(r,S.econ);
+      return [r.id,r.name,r.cat,r.size,r.price,Math.round(u.P),num(r.vol),num(n1.format(u.b*100)),num(n1.format(u.drr)),Math.round(u.goods),Math.round(u.log),Math.round(u.ad),Math.round(u.comm),Math.round(u.acq),Math.round(u.tax),Math.round(u.ret),u.store,num(n1.format(u.m)),num(n1.format(u.mp)),u.be?Math.round(u.be):"",r.qty,Math.round(u.total)]})]);
+  };
+  $$("[data-hm]").forEach(b=>b.onclick=()=>{S.hm=b.dataset.hm;$$("[data-hm]").forEach(x=>x.classList.toggle("on",x===b));renderHeat()});
+  $$("[data-sm]").forEach(b=>b.onclick=()=>{S.sm=b.dataset.sm;$$("[data-sm]").forEach(x=>x.classList.toggle("on",x===b));renderSeason()});
+  $("#btnPrint").onclick=()=>window.print();
+  $("#btnCopyAll").onclick=()=>{
+    const t=agg(ROWS),R=lossRules();
+    const txt="HURY · OZON · срез "+(S.period===28?"06.11 — 03.12.2026 (28 дней, факт)":S.period+" дней (ДЕМО)")+
+    "\nВыручка "+money(t.rev)+" · заказы "+n0.format(t.qty)+" шт · SKU "+t.n+" · ср. цена "+n0.format(t.price)+" ₽"+
+    "\nВоронка: "+n0.format(t.imp)+" показов → "+n0.format(t.cardV)+" карточек ("+pct(t.convCard)+") → "+n0.format(t.carts)+" корзин → "+n0.format(t.qty)+" заказов ("+pct(t.convOrd)+" от показа)"+
+    "\nВыкуп "+pct(t.buyout)+" · ДРР "+pct(t.drr)+" (расход ≈"+money(t.ad)+") · без стока на конец "+t.zero+" SKU"+
+    "\n\nГДЕ ДЕНЬГИ:\n"+R.map((r,i)=>(i+1)+". "+r.name+" — "+(r.sum>0?money(r.sum):r.items.length+" SKU")).join("\n")+
+    "\n\nСценарий упущенной выручки: "+({base:"база Ozon",cal:"калибровка k="+n2.format(S.k),upper:"верхняя граница"}[S.scen])+
+    "\nЭкономика и сезонность — демо-параметры, себестоимости и тарифов в выгрузке нет."+
+    "\n\nШумелкин Е.А. · shumelkin-audit.ru · +7 928 967-41-45";
+    copy(txt,"Сводка скопирована — можно вставлять в письмо")};
+  $("#scrim").onclick=closeDrawer;
+  addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&S.drawer!=null)closeDrawer();
+    if(e.key==="/"&&document.activeElement!==$("#q")&&!/input|select|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+    if(S.drawer!=null&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const f=filtered(),i=f.findIndex(x=>x.id===S.drawer);
+      if(i>=0)openDrawer(f[(i+(e.key==="ArrowRight"?1:f.length-1))%f.length].id)}
+  });
+  addEventListener("scroll",hideTT,{passive:true});
+}
+document.readyState==="loading"?addEventListener("DOMContentLoaded",init):init();
+</script>
+</body>
+</html>
